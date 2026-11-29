@@ -1,15 +1,14 @@
+-- Module Mobilité douce & trajets (Ines Missaoui)
+-- À importer APRÈS villeconnect.sql : utilise la table utilisateur du module de Mohamed Jaafer.
+USE villeconnect;
+SET NAMES utf8mb4;
 
-CREATE TABLE IF NOT EXISTS Utilisateur (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    nom VARCHAR(255) NOT NULL,
-    email VARCHAR(255) NOT NULL UNIQUE
-);
-INSERT IGNORE INTO Utilisateur (nom, email) VALUES
-('Ines Missaoui', 'ines@example.com'),
-('Mohamed Houes Rhaiem', 'mohamed@example.com'),
-('Adem Touati', 'adem@example.com'),
-('Eya Ben Said', 'eya@example.com');
-
+-- Utilisateurs de test (mot de passe : Admin123!, rôle 3 = Citoyen)
+INSERT IGNORE INTO utilisateur (nom, prenom, email, mot_de_passe, role_id) VALUES
+('Missaoui', 'Ines', 'ines@example.com', '$2y$10$qMY7bIcLY6hvMn5OG5JW.OZ9t8nUsutcWGUGhQwErZTRRYzZz4uSi', 3),
+('Houes Rhaiem', 'Mohamed', 'mohamed@example.com', '$2y$10$qMY7bIcLY6hvMn5OG5JW.OZ9t8nUsutcWGUGhQwErZTRRYzZz4uSi', 3),
+('Touati', 'Adem', 'adem@example.com', '$2y$10$qMY7bIcLY6hvMn5OG5JW.OZ9t8nUsutcWGUGhQwErZTRRYzZz4uSi', 3),
+('Ben Said', 'Eya', 'eya@example.com', '$2y$10$qMY7bIcLY6hvMn5OG5JW.OZ9t8nUsutcWGUGhQwErZTRRYzZz4uSi', 2);
 
 DROP TABLE IF EXISTS Reservation;
 DROP TABLE IF EXISTS Trajet;
@@ -23,7 +22,7 @@ CREATE TABLE Trajet (
     places TINYINT UNSIGNED NOT NULL,
     prix DECIMAL(6,2) NOT NULL DEFAULT 0,
     statut ENUM('actif','annule') NOT NULL DEFAULT 'actif',
-    FOREIGN KEY (conducteur_id) REFERENCES Utilisateur(id) ON DELETE CASCADE
+    FOREIGN KEY (conducteur_id) REFERENCES utilisateur(id) ON DELETE CASCADE
 );
 
 CREATE TABLE Reservation (
@@ -34,7 +33,7 @@ CREATE TABLE Reservation (
     statut ENUM('confirmee','annulee') NOT NULL DEFAULT 'confirmee',
     date_reservation TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (trajet_id) REFERENCES Trajet(id) ON DELETE CASCADE,
-    FOREIGN KEY (passager_id) REFERENCES Utilisateur(id) ON DELETE CASCADE
+    FOREIGN KEY (passager_id) REFERENCES utilisateur(id) ON DELETE CASCADE
 );
 
 INSERT INTO Trajet (conducteur_id, depart, arrivee, date_depart, places, prix) VALUES

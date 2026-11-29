@@ -1,39 +1,72 @@
 <?php
+require_once __DIR__ . '/../includes/front_guard.php';   // connexion obligatoire, définit $uid
 require_once __DIR__ . '/../../Controllers/TrajetC.php';
 require_once __DIR__ . '/../../Controllers/ReservationC.php';
 require_once __DIR__ . '/../includes/mobilite_helpers.php';
+
 $controller = new TrajetC();
 $resaC = new ReservationC();
 
-$id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
-$uid = filter_var($_GET['uid'] ?? null, FILTER_VALIDATE_INT);
-$trajet = $id ? $controller->getTrajet($id) : false;
-// Seul le conducteur du trajet peut le modifier, et seulement s'il est actif.
-$autorise = $trajet && $uid && (int)$trajet['conducteur_id'] === $uid && $trajet['statut'] === 'actif';
+$id = 0;
+if (isset($_GET['id'])) {
+    $id = (int) $_GET['id'];
+}
+$trajet = false;
+if ($id > 0) {
+    $trajet = $controller->getTrajet($id);
+}
 
-$errors = [];
+$autorise = false;
+if ($trajet && (int) $trajet['conducteur_id'] == $uid && $trajet['statut'] == 'actif') {
+    $autorise = true;
+}
+
+$errors = array();
+$reservees = 0;
+$ancienneDate = '';
+
 if ($autorise) {
     $reservees = $resaC->getPlacesReservees($id);
-    $in = [
-        'depart' => $trajet['depart'], 'arrivee' => $trajet['arrivee'],
-        'date_depart' => date('Y-m-d\TH:i', strtotime($trajet['date_depart'])),
-        'places' => $trajet['places'], 'prix' => $trajet['prix'],
-    ];
-    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        $in = array_merge($in, array_intersect_key($_POST, $in));
-        $_POST['conducteur_id'] = $uid;
-        [$errors, $d] = $controller->validate($_POST);
-        if ($d['places'] !== false && $d['places'] < $reservees) {
-            $errors[] = "Impossible de descendre sous $reservees place(s) : elles sont déjà réservées.";
+    $ancienneDate = date('Y-m-d\TH:i', strtotime($trajet['date_depart']));
+    $in = array(
+        'depart'      => $trajet['depart'],
+        'arrivee'     => $trajet['arrivee'],
+        'date_depart' => $ancienneDate,
+        'places'      => $trajet['places'],
+        'prix'        => $trajet['prix']
+    );
+
+    if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+        foreach ($in as $nom => $valeur) {
+            if (isset($_POST[$nom])) {
+                $in[$nom] = $_POST[$nom];
+            }
         }
-        if (!$errors) {
-            $ok = $controller->updateTrajet($id, $uid, new Trajet($uid, $d['depart'], $d['arrivee'], $d['date_depart'], $d['places'], $d['prix']));
-            header('Location: mes_trajets.php?uid=' . $uid . '&msg=' . ($ok ? 'modifie' : 'refuse'));
+        $_POST['conducteur_id'] = $uid;    
+
+        $resultat = $controller->validate($_POST, $ancienneDate,$id);
+        $errors = $resultat[0];
+        $d = $resultat[1];
+
+        if ($d['places'] !== false && $d['places'] < $reservees) {
+            $errors[] = "Impossible de descendre sous " . $reservees . " place(s) : elles sont déjà réservées.";
+        }
+
+        if (count($errors) == 0) {
+            $nouveau = new Trajet($uid, $d['depart'], $d['arrivee'], $d['date_depart'], $d['places'], $d['prix']);
+            if ($controller->updateTrajet($id, $uid, $nouveau)) {
+                header('Location: mes_trajets.php?msg=modifie');
+            } else {
+                header('Location: mes_trajets.php?msg=refuse');
+            }
             exit;
         }
     }
 }
-$pageTitle = 'Modifier un trajet'; $currentPage = 'trajets';
+
+$pageTitle = 'Modifier un trajet';
+$currentPage = 'trajets';
+$extraScripts = '<script src="../assets/js/validation-trajets.js"></script>';
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -44,21 +77,42 @@ $pageTitle = 'Modifier un trajet'; $currentPage = 'trajets';
     <div class="container py-5" style="min-height: 60vh;">
         <div class="row justify-content-center"><div class="col-md-6">
             <h2 class="text-center mb-4">Modifier un trajet</h2>
-            <?php if (!$autorise): ?>
+
+            <?php if (!$autorise) { ?>
                 <div class="alert alert-warning">Trajet introuvable, déjà annulé, ou vous n'en êtes pas le conducteur. <a href="mes_trajets.php">Mes trajets</a></div>
-            <?php else: ?>
-                <?php if ($errors): ?><div class="alert alert-danger"><?= implode('<br>', array_map('htmlspecialchars', $errors)) ?></div><?php endif; ?>
-                <form method="POST" action="modifier_trajet.php?id=<?= (int)$id ?>&uid=<?= (int)$uid ?>">
-                    <div class="mb-3"><label class="form-label">Départ</label><?= mobiliteLieuSelect($in['depart'], 'depart') ?></div>
-                    <div class="mb-3"><label class="form-label">Arrivée</label><?= mobiliteLieuSelect($in['arrivee'], 'arrivee') ?></div>
-                    <div class="mb-3"><label class="form-label">Date et heure de départ</label><input type="datetime-local" name="date_depart" class="form-control" value="<?= htmlspecialchars($in['date_depart']) ?>" required></div>
+            <?php } else { ?>
+
+                <?php if (count($errors) > 0) { ?>
+                    <div class="alert alert-danger">
+                        <?php foreach ($errors as $erreur) { ?>
+                            <?php echo htmlspecialchars($erreur); ?><br>
+                        <?php } ?>
+                    </div>
+                <?php } ?>
+
+                <form method="POST" id="formTrajet"
+                      data-date-initiale="<?php echo htmlspecialchars($ancienneDate); ?>"
+                      data-reservees="<?php echo (int) $reservees; ?>"
+                      action="modifier_trajet.php?id=<?php echo (int) $id; ?>">
+                    <div class="mb-3"><label class="form-label">Départ</label><?php echo mobiliteLieuSelect($in['depart'], 'depart'); ?></div>
+                    <div class="mb-3"><label class="form-label">Arrivée</label><?php echo mobiliteLieuSelect($in['arrivee'], 'arrivee'); ?></div>
+                    <div class="mb-3">
+                        <label class="form-label">Date et heure de départ</label>
+                        <input type="datetime-local" name="date_depart" class="form-control" value="<?php echo htmlspecialchars($in['date_depart']); ?>" required>
+                    </div>
                     <div class="row">
-                        <div class="col-6 mb-3"><label class="form-label">Places (<?= (int)$reservees ?> réservée(s))</label><input type="number" name="places" class="form-control" min="1" max="8" value="<?= htmlspecialchars($in['places']) ?>" required></div>
-                        <div class="col-6 mb-3"><label class="form-label">Prix par place (DT)</label><input type="text" name="prix" class="form-control" value="<?= htmlspecialchars($in['prix']) ?>" required></div>
+                        <div class="col-6 mb-3">
+                            <label class="form-label">Places (<?php echo (int) $reservees; ?> réservée(s))</label>
+                            <input type="number" name="places" class="form-control" min="1" max="8" value="<?php echo htmlspecialchars($in['places']); ?>" required>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label class="form-label">Prix par place (DT)</label>
+                            <input type="text" name="prix" class="form-control" value="<?php echo htmlspecialchars($in['prix']); ?>" required>
+                        </div>
                     </div>
                     <button type="submit" class="btn btn-warning w-100">Enregistrer</button>
                 </form>
-            <?php endif; ?>
+            <?php } ?>
         </div></div>
     </div>
     <?php require_once __DIR__ . '/../includes/footer.php'; ?>

@@ -1,59 +1,175 @@
 <?php
+require_once __DIR__ . '/admin_guard.php';
 require_once __DIR__ . '/../../Controllers/TrajetC.php';
-require_once __DIR__ . '/../../Controllers/ReservationC.php';
 require_once __DIR__ . '/../includes/mobilite_helpers.php';
-$controller = new TrajetC();
-$resaC = new ReservationC();
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) {
-    $id = filter_var($_POST['delete_id'], FILTER_VALIDATE_INT);
-    if ($id) { $controller->deleteTrajet($id); }
-    header('Location: admin_trajets.php');
+$controller = new TrajetC();
+
+if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    $msg = 'erreur';
+
+    if (isset($_POST['delete_id'])) {
+        $id = (int) $_POST['delete_id'];
+        if ($controller->deleteTrajet($id)) {
+            $msg = 'supprime';
+        }
+    }
+
+    if (isset($_POST['annuler_id'])) {
+        $id = (int) $_POST['annuler_id'];
+        if ($controller->annulerTrajet($id)) {
+            $msg = 'annule';
+        }
+    }
+
+    header('Location: admin_trajets.php?msg=' . $msg);
     exit;
 }
-$trajets = $controller->getAll();
-$reservations = $resaC->getAll();
+
+$code = '';
+if (isset($_GET['msg'])) {
+    $code = $_GET['msg'];
+}
+
+$typeMessage = '';
+$texteMessage = '';
+if ($code == 'cree') {
+    $typeMessage = 'success';
+    $texteMessage = 'Trajet ajouté.';
+} elseif ($code == 'modifie') {
+    $typeMessage = 'success';
+    $texteMessage = 'Trajet modifié.';
+} elseif ($code == 'annule') {
+    $typeMessage = 'success';
+    $texteMessage = 'Trajet annulé (ses réservations confirmées sont annulées).';
+} elseif ($code == 'supprime') {
+    $typeMessage = 'success';
+    $texteMessage = 'Trajet supprimé (avec ses réservations).';
+} elseif ($code == 'introuvable') {
+    $typeMessage = 'warning';
+    $texteMessage = 'Trajet introuvable.';
+} elseif ($code == 'erreur') {
+    $typeMessage = 'danger';
+    $texteMessage = 'Action impossible.';
+}
+
+$recherche = '';
+if (isset($_GET['q'])) {
+    $recherche = trim($_GET['q']);
+}
+$statut = '';
+if (isset($_GET['statut'])) {
+    $statut = $_GET['statut'];
+}
+
+$trajets = $controller->rechercherAdmin($recherche, $statut);
+$stats = $controller->getStats();
+
 $currentPage = 'trajets';
+$title = 'Trajets | VilleConnect Admin';
 ob_start();
 ?>
-<h2>Gestion des Trajets</h2>
-<table class="table table-bordered mt-4 bg-white">
-    <thead class="table-dark"><tr><th>ID</th><th>Trajet</th><th>Départ le</th><th>Conducteur</th><th>Places libres</th><th>Prix</th><th>Statut</th><th>Action</th></tr></thead>
-    <tbody>
-        <?php foreach ($trajets as $t): ?>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Gestion des Trajets</h2>
+    <a href="add_trajet.php" class="btn btn-success">+ Nouveau Trajet</a>
+</div>
+
+<?php if ($texteMessage != '') { ?>
+    <div class="alert alert-<?php echo $typeMessage; ?>"><?php echo htmlspecialchars($texteMessage); ?></div>
+<?php } ?>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="p-3 bg-white rounded shadow-sm text-center">
+            <h3><?php echo (int) $stats['total']; ?></h3>Trajets
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="p-3 bg-white rounded shadow-sm text-center">
+            <h3><?php echo (int) $stats['actifs']; ?></h3>Actifs
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="p-3 bg-white rounded shadow-sm text-center">
+            <h3><?php echo (int) $stats['places_reservees']; ?></h3>Places réservées
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="p-3 bg-white rounded shadow-sm text-center">
+            <h6 class="mb-1">
+                <?php if ($stats['populaire']) { ?>
+                    <?php echo htmlspecialchars($stats['populaire']['depart']); ?> → <?php echo htmlspecialchars($stats['populaire']['arrivee']); ?>
+                <?php } else { ?>
+                    -
+                <?php } ?>
+            </h6>
+            Trajet le plus réservé
+        </div>
+    </div>
+</div>
+
+<form method="GET" class="row g-2 mb-3">
+    <div class="col-md-5">
+        <input type="text" name="q" class="form-control" placeholder="Rechercher (départ, arrivée, conducteur)"
+               value="<?php echo htmlspecialchars($recherche); ?>">
+    </div>
+    <div class="col-md-4">
+        <select name="statut" class="form-control">
+            <option value="">Tous les statuts</option>
+            <option value="actif" <?php if ($statut == 'actif') { echo 'selected'; } ?>>Actifs</option>
+            <option value="annule" <?php if ($statut == 'annule') { echo 'selected'; } ?>>Annulés</option>
+        </select>
+    </div>
+    <div class="col-md-3">
+        <button class="btn btn-primary w-100">Filtrer</button>
+    </div>
+</form>
+
+<table class="table table-bordered bg-white align-middle">
+    <thead class="table-dark">
         <tr>
-            <td><?= (int)$t['id'] ?></td>
-            <td><?= htmlspecialchars($t['depart']) ?> → <?= htmlspecialchars($t['arrivee']) ?></td>
-            <td><?= htmlspecialchars(mobiliteDate($t['date_depart'])) ?></td>
-            <td><?= htmlspecialchars($t['conducteur_nom']) ?></td>
-            <td><?= (int)$t['places_restantes'] ?> / <?= (int)$t['places'] ?></td>
-            <td><?= number_format((float)$t['prix'], 2, ',', ' ') ?> DT</td>
-            <td><?= $t['statut'] === 'actif' ? 'Actif' : 'Annulé' ?></td>
+            <th>ID</th><th>Trajet</th><th>Départ le</th><th>Conducteur</th>
+            <th>Places libres</th><th>Prix</th><th>Statut</th><th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        <?php if (count($trajets) == 0) { ?>
+            <tr><td colspan="8" class="text-center">Aucun trajet.</td></tr>
+        <?php } ?>
+
+        <?php foreach ($trajets as $t) { ?>
+        <tr>
+            <td><?php echo (int) $t['id']; ?></td>
+            <td><?php echo htmlspecialchars($t['depart']); ?> → <?php echo htmlspecialchars($t['arrivee']); ?></td>
+            <td><?php echo htmlspecialchars(mobiliteDate($t['date_depart'])); ?></td>
+            <td><?php echo htmlspecialchars($t['conducteur_nom']); ?></td>
+            <td><?php echo (int) $t['places_restantes']; ?> / <?php echo (int) $t['places']; ?></td>
+            <td><?php echo number_format((float) $t['prix'], 2, ',', ' '); ?> DT</td>
             <td>
+                <?php $s = mobiliteStatut($t); ?>
+                <span class="badge <?php echo $s[1]; ?>"><?php echo $s[0]; ?></span>
+            </td>
+            <td>
+                <a href="admin_trajet_reservations.php?id=<?php echo (int) $t['id']; ?>" class="btn btn-info btn-sm">Réservations</a>
+
+                <?php if ($t['statut'] == 'actif') { ?>
+                    <a href="edit_trajet.php?id=<?php echo (int) $t['id']; ?>" class="btn btn-primary btn-sm">Modifier</a>
+
+                    <form method="POST" style="display:inline;">
+                        <input type="hidden" name="annuler_id" value="<?php echo (int) $t['id']; ?>">
+                        <button type="submit" class="btn btn-warning btn-sm"
+                                onclick="return confirm('Annuler ce trajet et ses réservations ?')">Annuler</button>
+                    </form>
+                <?php } ?>
+
                 <form method="POST" style="display:inline;">
-                    <input type="hidden" name="delete_id" value="<?= (int)$t['id'] ?>">
-                    <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Supprimer ce trajet et ses réservations ?')">Supprimer</button>
+                    <input type="hidden" name="delete_id" value="<?php echo (int) $t['id']; ?>">
+                    <button type="submit" class="btn btn-danger btn-sm"
+                            onclick="return confirm('Supprimer définitivement ce trajet et ses réservations ?')">Supprimer</button>
                 </form>
             </td>
         </tr>
-        <?php endforeach; ?>
-    </tbody>
-</table>
-
-<h3 class="mt-5">Réservations</h3>
-<table class="table table-bordered mt-3 bg-white">
-    <thead class="table-dark"><tr><th>ID</th><th>Trajet</th><th>Passager</th><th>Places</th><th>Réservé le</th><th>Statut</th></tr></thead>
-    <tbody>
-        <?php foreach ($reservations as $r): ?>
-        <tr>
-            <td><?= (int)$r['id'] ?></td>
-            <td><?= htmlspecialchars($r['depart']) ?> → <?= htmlspecialchars($r['arrivee']) ?> (<?= htmlspecialchars(mobiliteDate($r['date_depart'])) ?>)</td>
-            <td><?= htmlspecialchars($r['passager_nom']) ?></td>
-            <td><?= (int)$r['nb_places'] ?></td>
-            <td><?= htmlspecialchars(mobiliteDate($r['date_reservation'])) ?></td>
-            <td><?= $r['statut'] === 'confirmee' ? 'Confirmée' : 'Annulée' ?></td>
-        </tr>
-        <?php endforeach; ?>
+        <?php } ?>
     </tbody>
 </table>
 <?php

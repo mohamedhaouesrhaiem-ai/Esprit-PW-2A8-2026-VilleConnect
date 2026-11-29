@@ -16,6 +16,7 @@ foreach (['depart', 'arrivee'] as $champ) {
 }
 $trajets = $errors ? [] : $controller->rechercher($depart, $arrivee, $date);
 $pageTitle = 'Trajets'; $currentPage = 'trajets';
+$extraScripts = '<script src="../assets/js/validation-trajet.js"></script>';
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -29,7 +30,7 @@ $pageTitle = 'Trajets'; $currentPage = 'trajets';
         
     
         <?php if ($errors): ?><div class="alert alert-danger"><?= implode('<br>', array_map('htmlspecialchars', $errors)) ?></div><?php endif; ?>
-        <form method="GET" class="row g-3 mb-5 p-4 bg-light rounded">
+        <form method="GET" id="formRecherche" class="row g-3 mb-5 p-4 bg-light rounded">
             <div class="col-md-3"><?= mobiliteLieuSelect($depart, 'depart', true) ?></div>
             <div class="col-md-3"><?= mobiliteLieuSelect($arrivee, 'arrivee', true) ?></div>
             <div class="col-md-3"><input type="date" name="date" class="form-control" value="<?= htmlspecialchars($date) ?>"></div>

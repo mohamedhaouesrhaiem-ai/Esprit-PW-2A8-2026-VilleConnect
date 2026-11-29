@@ -1,21 +1,20 @@
 <?php
-// Aides communes aux pages du module Mobilité douce.
 
-// Messages affichés après une action (le code vient de l'URL, le texte est fixe : pas de XSS).
 function mobiliteFlash($code) {
     $map = [
         'cree'         => ['success', 'Trajet publié.'],
         'modifie'      => ['success', 'Trajet modifié.'],
         'annule'       => ['success', 'Trajet annulé (les réservations associées sont annulées).'],
         'reserve'      => ['success', 'Réservation confirmée.'],
+        'resa_modifiee' => ['success', 'Réservation modifiée.'],
         'resa_annulee' => ['success', 'Réservation annulée.'],
         'refuse'       => ['danger',  'Action non autorisée ou impossible.'],
+        'resa_tardive' => ['danger', "Annulation impossible à moins de 2 heures du départ."],
     ];
     if (!isset($map[$code])) { return ''; }
     return "<div class='alert alert-{$map[$code][0]}'>" . htmlspecialchars($map[$code][1]) . "</div>";
 }
 
-// Liste déroulante des utilisateurs (remplacée plus tard par la session de connexion).
 function mobiliteUserSelect($users, $selected, $name = 'uid', $autoSubmit = false) {
     $html = "<select name='" . htmlspecialchars($name) . "' class='form-select'" . ($autoSubmit ? " onchange='this.form.submit()'" : "") . " required>";
     $html .= "<option value=''>-- Choisir --</option>";
@@ -36,4 +35,18 @@ function mobiliteLieuSelect($selected, $name, $tous = false) {
 }
 
 function mobiliteDate($d) { return date('d/m/Y H:i', strtotime($d)); }
+
+// shows a venir,complet,terminé,annulé
+function mobiliteStatut($t) {
+    if ($t['statut'] == 'annule') {
+        return array('Annulé', 'bg-secondary');
+    }
+    if (strtotime($t['date_depart']) <= time()) {
+        return array('Terminé', 'bg-dark');
+    }
+    if ((int) $t['places_restantes'] <= 0) {
+        return array('Complet', 'bg-warning text-dark');
+    }
+    return array('À venir', 'bg-success');
+}
 ?>

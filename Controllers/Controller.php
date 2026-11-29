@@ -4,7 +4,7 @@ require_once __DIR__ . '/../config.php';
 
 class Controller {
 
-    protected $page = 'statistiques';
+    protected $page = 'reclamations';
 
     protected $title = 'VilleConnect Admin';
 

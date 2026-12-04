@@ -1,89 +1,100 @@
 <?php
 require_once __DIR__ . '/../config.php';
-require_once __DIR__ . '/EvenementC.php';
 require_once __DIR__ . '/../Models/Inscription.php';
+require_once __DIR__ . '/EvenementC.php';
 
 class InscriptionC {
 
-    public function validate($in) {
-        $errors = [];
-        $event_id = filter_var($in['event_id'] ?? null, FILTER_VALIDATE_INT);
-        $nom      = trim($in['nom'] ?? '');
-        $email    = strtolower(trim($in['email'] ?? ''));
+    public function verifier($evenement_id, $nom, $email) {
+        $erreurs = [];
+        $ec = new EvenementC();
+        $evenement = $ec->getEvenement($evenement_id);
 
-        // Règles simples sur les champs
-        if (mb_strlen($nom) < 2 || mb_strlen($nom) > 100) {
-            $errors[] = "Le nom doit contenir entre 2 et 100 caractères.";
-        } elseif (!preg_match("/^[\p{L}\s'.-]+$/u", $nom)) {
-            $errors[] = "Le nom ne doit contenir que des lettres, espaces, tirets ou apostrophes.";
+        if (strlen($nom) < 3 || strlen($nom) > 100) {
+            $erreurs[] = "Le nom doit contenir entre 3 et 100 caractères.";
         }
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 255) {
-            $errors[] = "L'adresse email est invalide.";
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $erreurs[] = "L'adresse email est invalide.";
         }
 
-        // Règles sur l'événement
-        $ev = $event_id ? (new EvenementC())->getEvenement($event_id) : false;
-        if (!$ev) {
-            $errors[] = "Cet événement n'existe pas.";
-        } elseif (strtotime($ev['date_evenement']) < time()) {
-            $errors[] = "Les inscriptions sont fermées : cet événement est terminé.";
-        } elseif ($ev['nb_inscrits'] >= $ev['capacite']) {
-            $errors[] = "Désolé, cet événement est complet.";
-        } elseif (!$errors && $this->dejaInscrit($event_id, $email)) {
-            $errors[] = "Cet email est déjà inscrit à cet événement.";
+        if (!$evenement) {
+            $erreurs[] = "Cet événement n'existe pas.";
+        } else {
+            if (strtotime($evenement['date_evenement']) < time()) {
+                $erreurs[] = "Les inscriptions sont fermées : cet événement est terminé.";
+            } elseif ($evenement['nb_inscrits'] >= $evenement['capacite']) {
+                $erreurs[] = "Désolé, cet événement est complet.";
+            }
+            if ($this->dejaInscrit($evenement_id, $email)) {
+                $erreurs[] = "Cet email est déjà inscrit à cet événement.";
+            }
         }
-
-        return [$errors, ['event_id' => $event_id, 'nom' => $nom, 'email' => $email], $ev];
+        return $erreurs;
     }
 
-    public function dejaInscrit($event_id, $email) {
-        $q = config::getConnexion()->prepare("SELECT COUNT(*) FROM Inscription WHERE evenement_id = ? AND email_participant = ?");
-        $q->execute([$event_id, $email]);
-        return $q->fetchColumn() > 0;
+    public function dejaInscrit($evenement_id, $email) {
+        $db = config::getConnexion();
+        $query = $db->prepare("SELECT COUNT(*) FROM Inscription WHERE evenement_id = ? AND email_participant = ?");
+        $query->execute([$evenement_id, $email]);
+        return $query->fetchColumn() > 0;
     }
 
-    // CREATE
     public function addInscription($inscription) {
-        try {
-            $sql = "INSERT INTO Inscription (evenement_id, nom_participant, email_participant) VALUES (:id, :nom, :email)";
-            config::getConnexion()->prepare($sql)->execute([
-                'id'    => $inscription->getIdEvenement(),
-                'nom'   => $inscription->getNomParticipant(),
-                'email' => $inscription->getEmailParticipant()
-            ]);
-            return true;
-        } catch (Exception $e) { return false; }
-
-    public function getInscriptionsByEvenement($event_id) {
-        $q = config::getConnexion()->prepare("SELECT * FROM Inscription WHERE evenement_id = ? ORDER BY date_inscription");
-        $q->execute([$event_id]);
-        return $q->fetchAll();
+        $db = config::getConnexion();
+        $query = $db->prepare("INSERT INTO Inscription (evenement_id, nom_participant, email_participant) VALUES (?, ?, ?)");
+        $query->execute([$inscription->getIdEvenement(), $inscription->getNomParticipant(), $inscription->getEmailParticipant()]);
     }
 
-    // READ : les inscriptions d'une personne, avec l'événement et le lieu (jointure) (Front Office)
+    public function getInscriptionsByEvenement($evenement_id) {
+        $db = config::getConnexion();
+        $query = $db->prepare("SELECT * FROM Inscription WHERE evenement_id = ? ORDER BY date_inscription");
+        $query->execute([$evenement_id]);
+        return $query->fetchAll();
+    }
+
     public function getInscriptionsByEmail($email) {
-        $sql = "SELECT i.id, i.date_inscription, e.id AS event_id, e.titre, e.date_evenement,
-                       l.nom AS lieu_nom, l.ville AS lieu_ville
+        $db = config::getConnexion();
+        $sql = "SELECT i.id, e.titre, e.date_evenement, e.prix
                 FROM Inscription i
                 JOIN Evenement e ON i.evenement_id = e.id
-                JOIN Lieu l ON e.lieu_id = l.id
                 WHERE i.email_participant = ?
                 ORDER BY e.date_evenement";
-        $q = config::getConnexion()->prepare($sql);
-        $q->execute([strtolower($email)]);
-        return $q->fetchAll();
+        $query = $db->prepare($sql);
+        $query->execute([$email]);
+        return $query->fetchAll();
+    }
+
+    public function getToutesInscriptions() {
+        $db = config::getConnexion();
+        $sql = "SELECT e.titre, e.prix, i.nom_participant, i.email_participant, i.date_inscription
+                FROM Inscription i
+                JOIN Evenement e ON i.evenement_id = e.id
+                ORDER BY e.date_evenement";
+        $query = $db->query($sql);
+        return $query->fetchAll();
     }
 
     public function deleteInscription($id) {
-        config::getConnexion()->prepare("DELETE FROM Inscription WHERE id = ?")->execute([$id]);
+        $db = config::getConnexion();
+        $query = $db->prepare("DELETE FROM Inscription WHERE id = ?");
+        $query->execute([$id]);
     }
 
-        $sql = "DELETE i FROM Inscription i
-                JOIN Evenement e ON i.evenement_id = e.id
-                WHERE i.id = ? AND i.email_participant = ? AND e.date_evenement > NOW()";
-        $q = config::getConnexion()->prepare($sql);
-        $q->execute([$id, strtolower($email)]);
-        return $q->rowCount() > 0;
+    public function annulerInscription($id, $email) {
+        $db = config::getConnexion();
+        $query = $db->prepare("SELECT * FROM Inscription WHERE id = ?");
+        $query->execute([$id]);
+        $inscription = $query->fetch();
+        if (!$inscription || $inscription['email_participant'] != $email) {
+            return false;
+        }
+        $ec = new EvenementC();
+        $evenement = $ec->getEvenement($inscription['evenement_id']);
+        if (strtotime($evenement['date_evenement']) < time()) {
+            return false;
+        }
+        $this->deleteInscription($id);
+        return true;
     }
 }
 ?>

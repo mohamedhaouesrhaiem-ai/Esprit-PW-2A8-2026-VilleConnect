@@ -1,40 +1,43 @@
 <?php
-require_once __DIR__ . '/../../config.php';
+require_once __DIR__ . '/admin_guard.php';
 require_once __DIR__ . '/../../Controllers/EvenementC.php';
-require_once __DIR__ . '/../../Models/Evenement.php';
+require_once __DIR__ . '/../../Controllers/LieuC.php';
 
-$db = config::getConnexion();
-$lieux = $db->query("SELECT * FROM Lieu")->fetchAll();
+$ec = new EvenementC();
+$lc = new LieuC();
+$lieux = $lc->getLieux();
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $titre = $_POST['titre'] ?? '';
-    $desc = $_POST['description'] ?? '';
-    $date = $_POST['date'] ?? '';
-    $lieu_id = $_POST['lieu_id'] ?? 1;
-    
-    $event = new Evenement($titre, $desc, $date, $lieu_id);
-    $controller = new EvenementC();
-    $controller->addEvenement($event);
-    header('Location: admin_events.php');
-    exit;
+$titre = '';
+$description = '';
+$date = '';
+$lieu_id = '';
+$capacite = 50;
+$prix = 0;
+$erreurs = [];
+
+if (isset($_POST['enregistrer'])) {
+    $titre = trim($_POST['titre']);
+    $description = trim($_POST['description']);
+    $date = $_POST['date_evenement'];
+    $lieu_id = $_POST['lieu_id'];
+    $capacite = trim($_POST['capacite']);
+    $prix = trim($_POST['prix']);
+
+    $erreurs = $ec->verifier(0, $titre, $description, $date, $lieu_id, $capacite, $prix);
+    if (empty($erreurs)) {
+        $evenement = new Evenement($titre, $description, $date, $lieu_id, $capacite, $prix);
+        $ec->addEvenement($evenement);
+        header('Location: admin_events.php');
+        exit;
+    }
 }
+
+$verifierDate = 'true';
+$currentPage = 'events';
 ob_start();
 ?>
 <h3>Ajouter un événement</h3>
-<form method="POST" action="add_event.php" class="p-4 bg-white rounded shadow-sm">
-    <div class="mb-3"><label>Titre</label><input type="text" name="titre" class="form-control" required></div>
-    <div class="mb-3"><label>Description</label><textarea name="description" class="form-control" required></textarea></div>
-    <div class="mb-3"><label>Date</label><input type="datetime-local" name="date" class="form-control" required></div>
-    <div class="mb-3">
-        <label>Lieu</label>
-        <select name="lieu_id" class="form-control">
-            <?php foreach($lieux as $l): ?>
-                <option value="<?= $l['id'] ?>"><?= htmlspecialchars($l['nom']) ?></option>
-            <?php endforeach; ?>
-        </select>
-    </div>
-    <button type="submit" class="btn btn-success">Enregistrer</button>
-</form>
+<?php require __DIR__ . '/partials/form_event.php'; ?>
 <?php
 $content = ob_get_clean();
 require_once __DIR__ . '/layout.php';

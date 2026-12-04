@@ -1,0 +1,16 @@
+<?php
+require_once __DIR__ . '/admin_guard.php';
+require_once __DIR__ . '/../../Controllers/InscriptionC.php';
+
+$ic = new InscriptionC();
+$inscriptions = $ic->getToutesInscriptions();
+
+header('Content-Type: text/csv; charset=utf-8');
+header('Content-Disposition: attachment; filename="inscriptions.csv"');
+
+echo "\xEF\xBB\xBF";
+echo "Evenement;Prix;Participant;Email;Date inscription\n";
+foreach ($inscriptions as $i) {
+    echo $i['titre'] . ";" . $i['prix'] . ";" . $i['nom_participant'] . ";" . $i['email_participant'] . ";" . $i['date_inscription'] . "\n";
+}
+?>

@@ -1,35 +1,102 @@
 <?php
+require_once __DIR__ . '/admin_guard.php';
 require_once __DIR__ . '/../../Controllers/EvenementC.php';
-$controller = new EvenementC();
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) {
-    $controller->deleteEvenement($_POST['delete_id']);
+require_once __DIR__ . '/../../Controllers/LieuC.php';
+
+$ec = new EvenementC();
+$lc = new LieuC();
+
+if (isset($_POST['supprimer'])) {
+    $ec->deleteEvenement($_POST['id']);
     header('Location: admin_events.php');
     exit;
 }
-$events = $controller->getEvenements();
+
+$lieux = $lc->getLieux();
+$tous = $ec->getEvenements();
+
+$nbEvenements = count($tous);
+$nbAvenir = 0;
+$nbInscriptions = 0;
+$recette = 0;
+foreach ($tous as $e) {
+    if ($ec->getStatut($e) != 'Terminé') {
+        $nbAvenir = $nbAvenir + 1;
+    }
+    $nbInscriptions = $nbInscriptions + $e['nb_inscrits'];
+    $recette = $recette + $e['prix'] * $e['nb_inscrits'];
+}
+
+if (isset($_GET['lieu']) && $_GET['lieu'] != '') {
+    $evenements = $ec->getEvenementsByLieu($_GET['lieu']);
+} elseif (isset($_GET['mot']) && $_GET['mot'] != '') {
+    $evenements = $ec->rechercherEvenements($_GET['mot']);
+} else {
+    $evenements = $tous;
+}
+
+$currentPage = 'events';
 ob_start();
 ?>
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h2>Gestion des Événements</h2>
-    <a href="add_event.php" class="btn btn-success">+ Nouvel Événement</a>
+    <div>
+        <a href="export_inscriptions.php" class="btn btn-outline-secondary">Exporter les inscriptions (CSV)</a>
+        <a href="add_event.php" class="btn btn-success">+ Nouvel Événement</a>
+    </div>
 </div>
-<table class="table table-bordered mt-4 bg-white">
-    <thead class="table-dark"><tr><th>ID</th><th>Titre</th><th>Date</th><th>Lieu</th><th>Action</th></tr></thead>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3"><div class="p-3 bg-white rounded shadow-sm text-center"><h3><?= $nbEvenements ?></h3>Événements</div></div>
+    <div class="col-md-3"><div class="p-3 bg-white rounded shadow-sm text-center"><h3><?= $nbAvenir ?></h3>À venir</div></div>
+    <div class="col-md-3"><div class="p-3 bg-white rounded shadow-sm text-center"><h3><?= $nbInscriptions ?></h3>Inscriptions</div></div>
+    <div class="col-md-3"><div class="p-3 bg-white rounded shadow-sm text-center"><h3><?= $recette ?> DT</h3>Recette</div></div>
+</div>
+
+<div class="row g-2 mb-3">
+    <form method="GET" class="col-md-6 d-flex">
+        <input type="text" name="mot" class="form-control me-2" placeholder="Rechercher un titre">
+        <button class="btn btn-primary">Rechercher</button>
+    </form>
+    <form method="GET" class="col-md-6 d-flex">
+        <select name="lieu" class="form-control me-2">
+            <option value="">Tous les lieux</option>
+            <?php foreach ($lieux as $l) { ?>
+                <option value="<?= $l['id'] ?>"><?= htmlspecialchars($l['nom']) ?></option>
+            <?php } ?>
+        </select>
+        <button class="btn btn-primary">Filtrer</button>
+    </form>
+</div>
+
+<table class="table table-bordered bg-white">
+    <thead class="table-dark">
+        <tr><th>Titre</th><th>Date</th><th>Lieu</th><th>Prix</th><th>Inscrits</th><th>Recette</th><th>Statut</th><th>Actions</th></tr>
+    </thead>
     <tbody>
-        <?php foreach ($events as $e): ?>
+        <?php if (empty($evenements)) { ?>
+            <tr><td colspan="8" class="text-center">Aucun événement.</td></tr>
+        <?php } ?>
+        <?php foreach ($evenements as $e) { ?>
+        <?php $statut = $ec->getStatut($e); ?>
         <tr>
-            <td><?= htmlspecialchars($e['id']) ?></td>
             <td><?= htmlspecialchars($e['titre']) ?></td>
-            <td><?= htmlspecialchars($e['date_evenement']) ?></td>
-            <td><?= htmlspecialchars($e['lieu_nom']) ?></td>
+            <td><?= date('d/m/Y H:i', strtotime($e['date_evenement'])) ?></td>
+            <td><?= htmlspecialchars($e['lieu_nom']) ?> (<?= htmlspecialchars($e['lieu_ville']) ?>)</td>
+            <td><?= $ec->afficherPrix($e['prix']) ?></td>
+            <td><?= $e['nb_inscrits'] ?> / <?= $e['capacite'] ?></td>
+            <td><?= $e['prix'] * $e['nb_inscrits'] ?> DT</td>
+            <td><span class="badge bg-<?= $ec->getBadge($statut) ?>"><?= $statut ?></span></td>
             <td>
+                <a href="admin_inscriptions.php?id=<?= $e['id'] ?>" class="btn btn-info btn-sm">Inscrits</a>
+                <a href="edit_event.php?id=<?= $e['id'] ?>" class="btn btn-primary btn-sm">Modifier</a>
                 <form method="POST" style="display:inline;">
-                    <input type="hidden" name="delete_id" value="<?= htmlspecialchars($e['id']) ?>">
-                    <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Supprimer ?')">Supprimer</button>
+                    <input type="hidden" name="id" value="<?= $e['id'] ?>">
+                    <button type="submit" name="supprimer" class="btn btn-danger btn-sm" onclick="return confirm('Supprimer cet événement ?')">Supprimer</button>
                 </form>
             </td>
         </tr>
-        <?php endforeach; ?>
+        <?php } ?>
     </tbody>
 </table>
 <?php

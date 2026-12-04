@@ -1,9 +1,21 @@
 <?php
+require_once __DIR__ . '/../../Controllers/EvenementC.php';
+require_once __DIR__ . '/../../Controllers/LieuC.php';
+
+$ec = new EvenementC();
+$lc = new LieuC();
+$lieux = $lc->getLieux();
+
+if (isset($_GET['lieu']) && $_GET['lieu'] != '') {
+    $evenements = $ec->getEvenementsByLieu($_GET['lieu']);
+} elseif (isset($_GET['mot']) && $_GET['mot'] != '') {
+    $evenements = $ec->rechercherEvenements($_GET['mot']);
+} else {
+    $evenements = $ec->getEvenements();
+}
+
 $pageTitle = 'Événements';
 $currentPage = 'events';
-require_once __DIR__ . '/../../Controllers/EvenementC.php';
-$controller = new EvenementC();
-$events = $controller->getEvenements();
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -18,7 +30,7 @@ $events = $controller->getEvenements();
         <div class="container py-5">
             <div class="row justify-content-center">
                 <div class="col-lg-10 text-center">
-                    <h1 class="display-3 text-white animated slideInDown">Nos Ã‰vÃ©nements</h1>
+                    <h1 class="display-3 text-white animated slideInDown">Nos Événements</h1>
                 </div>
             </div>
         </div>
@@ -26,29 +38,57 @@ $events = $controller->getEvenements();
 
     <div class="container-xxl py-5">
         <div class="container">
+            <div class="row g-2 mb-5">
+                <form method="GET" class="col-md-6 d-flex">
+                    <input type="text" name="mot" class="form-control me-2" placeholder="Rechercher un événement">
+                    <button class="btn btn-primary">Rechercher</button>
+                </form>
+                <form method="GET" class="col-md-6 d-flex">
+                    <select name="lieu" class="form-select me-2">
+                        <option value="">Tous les lieux</option>
+                        <?php foreach ($lieux as $l) { ?>
+                            <option value="<?= $l['id'] ?>"><?= htmlspecialchars($l['nom']) ?></option>
+                        <?php } ?>
+                    </select>
+                    <button class="btn btn-primary">Filtrer</button>
+                </form>
+            </div>
+
             <div class="row g-4 justify-content-center">
-                <?php if(empty($events)): ?>
-                    <div class="text-center"><p>Aucun Ã©vÃ©nement pour le moment. pour le moment.</p></div>
-                <?php endif; ?>
-                <?php foreach ($events as $event): ?>
+                <?php if (empty($evenements)) { ?>
+                    <div class="text-center"><p>Aucun événement.</p></div>
+                <?php } ?>
+                <?php foreach ($evenements as $e) { ?>
+                <?php
+                    $statut = $ec->getStatut($e);
+                    $restantes = $e['capacite'] - $e['nb_inscrits'];
+                ?>
                 <div class="col-lg-4 col-md-6">
                     <div class="course-item bg-light">
                         <div class="position-relative overflow-hidden">
                             <img class="img-fluid" src="../assets/img/course-1.jpg" alt="">
+                            <span class="badge bg-<?= $ec->getBadge($statut) ?> position-absolute top-0 end-0 m-3"><?= $statut ?></span>
                             <div class="w-100 d-flex justify-content-center position-absolute bottom-0 start-0 mb-4">
-                                <a href="inscription.php?id=<?= htmlspecialchars($event['id']) ?>" class="btn btn-primary" style="border-radius: 30px;">S'inscrire</a>
+                                <?php if ($statut == 'À venir') { ?>
+                                    <a href="inscription.php?id=<?= $e['id'] ?>" class="btn btn-primary" style="border-radius: 30px;">S'inscrire</a>
+                                <?php } else { ?>
+                                    <span class="btn btn-secondary disabled" style="border-radius: 30px;"><?= $statut ?></span>
+                                <?php } ?>
                             </div>
                         </div>
                         <div class="text-center p-4 pb-0">
-                            <h3 class="mb-0"><?= htmlspecialchars($event['date_evenement']) ?></h3>
-                            <h5 class="mb-4"><?= htmlspecialchars($event['titre']) ?></h5>
+                            <h3 class="mb-0"><?= date('d/m/Y H:i', strtotime($e['date_evenement'])) ?></h3>
+                            <h5 class="mb-2"><?= htmlspecialchars($e['titre']) ?></h5>
+                            <h5 class="text-primary"><?= $ec->afficherPrix($e['prix']) ?></h5>
+                            <p class="small"><?= htmlspecialchars($e['description']) ?></p>
                         </div>
                         <div class="d-flex border-top">
-                            <small class="flex-fill text-center py-2"><i class="fa fa-map-marker-alt text-primary me-2"></i><?= htmlspecialchars($event['lieu_nom']) ?></small>
+                            <small class="flex-fill text-center py-2"><i class="fa fa-map-marker-alt text-primary me-2"></i><?= htmlspecialchars($e['lieu_nom']) ?>, <?= htmlspecialchars($e['lieu_ville']) ?></small>
+                            <small class="flex-fill text-center py-2 border-start"><i class="fa fa-users text-primary me-2"></i><?= max(0, $restantes) ?> place(s)</small>
                         </div>
                     </div>
                 </div>
-                <?php endforeach; ?>
+                <?php } ?>
             </div>
         </div>
     </div>

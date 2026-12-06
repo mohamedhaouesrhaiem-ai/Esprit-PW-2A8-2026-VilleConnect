@@ -18,6 +18,15 @@ VilleConnect is an intelligent platform for urban services. This repository cont
 ### Backend
 - PHP (POO), PDO, MySQL
 
+## Coupon setup
+
+`config.php` connects to the MySQL database named `villeconnect`. The SQL files currently use two different names: `database.sql` creates and selects `villeconnect_evenements`, while `database_eya.sql` and `database_eya_coupons.sql` select `villeconnect`. Until the team aligns those names, importing `database.sql` alone does not create the database used by this feature. The smallest team-side fix is to change the three `villeconnect_evenements` references in `database.sql` to `villeconnect`.
+
+- Fresh install order: import `database.sql` for Events (it creates `villeconnect_evenements`), create the `villeconnect` database, then import `database_eya.sql`. That last script creates Commerce/Offre/Coupon and test coupons. **It is destructive:** it drops existing `Commerce`, `Offre` and `Coupon` tables before recreating them.
+- Existing install order: keep the existing `villeconnect` Commerce/Offre tables, import `database.sql` separately for Events if needed, then import `database_eya_coupons.sql` into `villeconnect`. It adds Coupon and test coupons without dropping the existing tables; this is the safe option for an existing installation.
+
+Test codes inserted by the SQL scripts: `TEST-2345` (available), `TEST-USED` (already used), and `TEST-EXPR` (expired).
+
 ## Architecture
 - `Models/`: data classes (Evenement, Lieu, Inscription, Signalement, Admin, JournalAction)
 - `Controllers/`: business logic and database access

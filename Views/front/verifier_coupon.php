@@ -1,5 +1,19 @@
 <?php
 // Point d'entrée AJAX du pop-up "J'ai un coupon" : répond uniquement en JSON.
+ini_set('display_errors', '0');
+ini_set('display_startup_errors', '0');
+ini_set('log_errors', '1');
+error_reporting(E_ALL);
+ob_start(function ($output) {
+    if (strpos($output, 'Une erreur de connexion à la base de données est survenue.') !== false) {
+        http_response_code(500);
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store');
+        return json_encode(['ok' => false, 'raison' => 'erreur',
+            'message' => 'Une erreur est survenue. Veuillez réessayer plus tard.'], JSON_UNESCAPED_UNICODE);
+    }
+    return $output;
+});
 require_once __DIR__ . '/../../Controllers/CouponC.php';
 if (session_status() !== PHP_SESSION_ACTIVE) { session_start(); }
 

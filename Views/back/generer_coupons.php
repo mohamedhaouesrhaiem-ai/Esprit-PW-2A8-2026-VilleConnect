@@ -2,11 +2,18 @@
 require_once __DIR__ . '/admin_guard.php';
 require_once __DIR__ . '/../../Controllers/CouponC.php';
 $controller = new CouponC();
+if (empty($_SESSION['coupon_csrf'])) { $_SESSION['coupon_csrf'] = bin2hex(random_bytes(32)); }
 $commerces = $controller->getCommerces();
 $errors = [];
 $d = ['quantite' => 50, 'reduction' => '', 'date_expiration' => '', 'commerce_id' => null];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $csrf = $_POST['csrf'] ?? '';
+    if (!is_string($csrf) || !hash_equals($_SESSION['coupon_csrf'], $csrf)) {
+        $_SESSION['coupon_flash'] = "Action refusée : formulaire expiré. Réessayez.";
+        header('Location: admin_coupons.php');
+        exit;
+    }
     [$errors, $d] = $controller->validateGeneration($_POST);
     if (!$errors) {
         try {
@@ -27,6 +34,7 @@ ob_start();
     <div class="alert alert-danger"><?= implode('<br>', array_map('htmlspecialchars', $errors)) ?></div>
 <?php endif; ?>
 <form method="POST" class="p-4 bg-white rounded shadow-sm">
+    <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['coupon_csrf']) ?>">
     <div class="mb-3">
         <label>Nombre de coupons (1 à <?= CouponC::MAX_PAR_LOT ?>)</label>
         <input type="number" name="quantite" class="form-control" min="1" max="<?= CouponC::MAX_PAR_LOT ?>" value="<?= htmlspecialchars((string)$d['quantite']) ?>" required>

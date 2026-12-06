@@ -2,6 +2,16 @@
 require_once __DIR__ . '/admin_guard.php';
 require_once __DIR__ . '/../../Controllers/CouponC.php';
 $controller = new CouponC();
+if (empty($_SESSION['coupon_csrf'])) { $_SESSION['coupon_csrf'] = bin2hex(random_bytes(32)); }
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $csrf = $_POST['csrf'] ?? '';
+    if (!is_string($csrf) || !hash_equals($_SESSION['coupon_csrf'], $csrf)) {
+        $_SESSION['coupon_flash'] = "Action refusée : formulaire expiré. Réessayez.";
+        header('Location: admin_coupons.php');
+        exit;
+    }
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) {
     $id = filter_var($_POST['delete_id'], FILTER_VALIDATE_INT);
@@ -86,6 +96,7 @@ ob_start();
             <td>
                 <form method="POST" style="display:inline;">
                     <input type="hidden" name="delete_id" value="<?= (int)$c['id'] ?>">
+                    <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['coupon_csrf']) ?>">
                     <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Supprimer ce coupon ?')">Supprimer</button>
                 </form>
             </td>

@@ -5,7 +5,7 @@ $controller = new CouponC();
 if (empty($_SESSION['coupon_csrf'])) { $_SESSION['coupon_csrf'] = bin2hex(random_bytes(32)); }
 $commerces = $controller->getCommerces();
 $errors = [];
-$d = ['quantite' => 50, 'reduction' => '', 'date_expiration' => '', 'commerce_id' => null];
+$d = ['quantite' => 50, 'date_expiration' => '', 'commerce_id' => null];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $csrf = $_POST['csrf'] ?? '';
@@ -39,10 +39,7 @@ ob_start();
         <label>Nombre de coupons (1 à <?= CouponC::MAX_PAR_LOT ?>)</label>
         <input type="number" name="quantite" class="form-control" min="1" max="<?= CouponC::MAX_PAR_LOT ?>" value="<?= htmlspecialchars((string)$d['quantite']) ?>" required>
     </div>
-    <div class="mb-3">
-        <label>Réduction sur la totalité de l'achat (%)</label>
-        <input type="number" name="reduction" class="form-control" min="1" max="100" value="<?= htmlspecialchars((string)$d['reduction']) ?>" required>
-    </div>
+    <p class="text-muted">Chaque code débloque une roulette qui attribue un gain aléatoire de 10 à 100 DT lors de sa première utilisation.</p>
     <div class="mb-3">
         <label>Date d'expiration (incluse)</label>
         <input type="date" name="date_expiration" class="form-control" min="<?= htmlspecialchars($controller->today()) ?>" value="<?= htmlspecialchars($d['date_expiration']) ?>" required>

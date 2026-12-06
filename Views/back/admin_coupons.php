@@ -81,7 +81,7 @@ ob_start();
 </form>
 
 <table class="table table-bordered bg-white">
-    <thead class="table-dark"><tr><th>Code</th><th>Réduction</th><th>Commerce</th><th>Expiration</th><th>Statut</th><th>Utilisé le</th><th>Lot</th><th>Action</th></tr></thead>
+    <thead class="table-dark"><tr><th>Code</th><th>Gain roulette</th><th>Commerce</th><th>Expiration</th><th>Statut</th><th>Utilisé le</th><th>Lot</th><th>Action</th></tr></thead>
     <tbody>
         <?php if (!$coupons): ?>
             <tr><td colspan="8" class="text-center text-muted">Aucun coupon.</td></tr>
@@ -89,7 +89,7 @@ ob_start();
         <?php foreach ($coupons as $c): ?>
         <tr>
             <td><code class="fs-6"><?= htmlspecialchars($c['code']) ?></code></td>
-            <td>-<?= (int)$c['reduction'] ?>%</td>
+            <td><?= $c['gain_dt'] !== null ? (int)$c['gain_dt'] . ' DT' : '—' ?></td>
             <td><?= $c['commerce_nom'] !== null ? htmlspecialchars($c['commerce_nom']) : 'Tous' ?></td>
             <td><?= date('d/m/Y', strtotime($c['date_expiration'])) ?></td>
             <td><span class="badge bg-<?= $badges[$c['statut']][0] ?>"><?= $badges[$c['statut']][1] ?></span></td>

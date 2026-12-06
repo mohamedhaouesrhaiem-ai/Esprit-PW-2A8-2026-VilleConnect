@@ -76,7 +76,7 @@ $currentPage = 'offres';
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="couponModalLabel"><i class="fa fa-ticket-alt text-primary me-2"></i>Utiliser un coupon</h5>
+                    <h5 class="modal-title" id="couponModalLabel"><i class="fa fa-ticket-alt text-primary me-2"></i>Faire tourner la roulette</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
                 </div>
                 <div class="modal-body">
@@ -84,7 +84,7 @@ $currentPage = 'offres';
                         <label for="couponCode" class="form-label">Code de votre coupon</label>
                         <input type="text" id="couponCode" name="code" class="form-control form-control-lg text-center text-uppercase"
                                placeholder="XXXX-XXXX" maxlength="12" required>
-                        <div class="form-text">Le code est imprimé sur votre coupon. Un coupon n'est utilisable qu'une seule fois.</div>
+                        <div class="form-text">Votre code débloque une roulette et un gain aléatoire de 10 à 100 DT. Utilisable une seule fois.</div>
                         <button type="submit" id="couponBtn" class="btn btn-primary w-100 mt-3">Vérifier</button>
                     </form>
                     <div id="couponResult" class="mt-3" role="alert" aria-live="polite"></div>
@@ -121,7 +121,7 @@ $currentPage = 'offres';
                 if (!saved) { return false; }
                 var data = JSON.parse(saved);
                 if (!data || data.ok !== true) { sessionStorage.removeItem(storageKey); return false; }
-                showSuccess(data);
+                showSuccess(data, false);
                 return true;
             } catch (e) { return false; }
         }
@@ -129,22 +129,46 @@ $currentPage = 'offres';
         modal.addEventListener('shown.bs.modal', function () { if (!validated && !restoreSuccess()) { input.focus(); } });
         modal.addEventListener('hidden.bs.modal', function () { if (!validated) { reset(); } });
 
-        function showSuccess(d) {
+        function showSuccess(d, animate) {
             validated = true;
             form.classList.add('d-none');
             var shop = d.commerce ? 'Valable chez ' + esc(d.commerce) : 'Valable dans tous les commerces partenaires';
+            var gain = Math.max(10, Math.min(100, parseInt(d.gain_dt, 10) || 10));
             result.innerHTML =
                 '<div class="border border-2 border-success rounded p-3 text-center" style="border-style:dashed !important;">' +
-                '<div class="text-success fw-bold mb-1"><i class="fa fa-check-circle me-1"></i>Coupon valide</div>' +
-                '<div class="display-3 fw-bold text-primary">-' + esc(d.reduction) + '%</div>' +
-                '<div class="mb-2">sur la totalité de votre achat</div>' +
+                '<div class="text-success fw-bold mb-2"><i class="fa fa-check-circle me-1"></i>Code accepté — la roulette tourne !</div>' +
+                '<div class="position-relative mx-auto mb-3" style="width:180px;height:180px;">' +
+                '<div id="couponWheel" style="width:180px;height:180px;border-radius:50%;padding:12px;background:conic-gradient(#2f855a 0deg 45deg,#f6c453 45deg 90deg,#d97745 90deg 135deg,#4c8c72 135deg 180deg,#e9a93a 180deg 225deg,#78a66a 225deg 270deg,#e47a55 270deg 315deg,#a8c58f 315deg 360deg);transition:transform 3s cubic-bezier(.12,.72,.14,1);">' +
+                '<div style="height:100%;width:100%;border-radius:50%;background:#fffdf7;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 2px #1f4a35;">' +
+                '<span id="rouletteAmount" class="fw-bold text-primary" style="font-size:2.3rem;" aria-live="polite">--</span><span class="fw-bold text-primary ms-1">DT</span>' +
+                '</div></div>' +
+                '<div style="position:absolute;top:-5px;left:calc(50% - 10px);width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-top:22px solid #1f4a35;"></div>' +
+                '</div>' +
+                '<div class="mb-2 fw-bold">Votre gain</div>' +
                 '<div class="small">' + shop + '</div>' +
                 '<div class="small text-muted">Code ' + esc(d.code) + ' · expire le ' + esc(d.expiration) + '</div>' +
                 '<div class="small text-muted">Activé le ' + esc(d.date_utilisation) + '</div>' +
                 (d.rejeu ? '<div class="small text-muted mt-1">Coupon déjà activé depuis cet appareil.</div>' : '') +
                 '</div>' +
-                '<p class="small text-muted mt-2 mb-2">Présentez cet écran en caisse. Ce coupon est maintenant utilisé : ne fermez pas cette fenêtre avant votre passage en caisse.</p>' +
+                '<p class="small text-muted mt-2 mb-2">Vous avez gagné <strong id="couponPrizeText">' + (animate ? '…' : gain + ' DT') + '</strong>. Présentez cet écran en caisse.</p>' +
                 '<button type="button" class="btn btn-outline-primary w-100" id="couponAgain">Vérifier un autre coupon</button>';
+            var wheel = document.getElementById('couponWheel');
+            var amount = document.getElementById('rouletteAmount');
+            var prizeText = document.getElementById('couponPrizeText');
+            if (animate) {
+                var spin = 1440 + Math.floor(Math.random() * 720);
+                window.setTimeout(function () { wheel.style.transform = 'rotate(' + spin + 'deg)'; }, 30);
+                var ticker = window.setInterval(function () {
+                    amount.textContent = String(10 + Math.floor(Math.random() * 91));
+                }, 70);
+                window.setTimeout(function () {
+                    window.clearInterval(ticker);
+                    amount.textContent = String(gain);
+                    prizeText.textContent = gain + ' DT';
+                }, 3000);
+            } else {
+                amount.textContent = String(gain);
+            }
             document.getElementById('couponAgain').addEventListener('click', function () {
                 try { sessionStorage.removeItem(storageKey); } catch (e) {}
                 reset();
@@ -171,7 +195,7 @@ $currentPage = 'offres';
             .then(function (d) {
                 if (d.ok) {
                     try { sessionStorage.setItem(storageKey, JSON.stringify(d)); } catch (e) {}
-                    showSuccess(d);
+                    showSuccess(d, !d.rejeu);
                     return;
                 }
                 alertBox(d.raison === 'utilise' || d.raison === 'expire' ? 'warning' : 'danger', d.message || 'Code invalide.');

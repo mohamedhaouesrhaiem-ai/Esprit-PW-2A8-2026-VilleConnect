@@ -70,11 +70,11 @@ class CouponC {
 
         $db = config::getConnexion();
 
-        // Un seul UPDATE conditionnel : deux personnes qui saisissent le même code
-        // au même instant ne peuvent pas toutes les deux réussir.
-        $up = $db->prepare("UPDATE Coupon SET utilise = 1, date_utilisation = NOW()
+        // The first valid use draws and stores the prize atomically with the single-use claim.
+        $gain = random_int(10, 100);
+        $up = $db->prepare("UPDATE Coupon SET utilise = 1, gain_dt = ?, date_utilisation = NOW()
                             WHERE code = ? AND utilise = 0 AND date_expiration >= CURDATE()");
-        $up->execute([$code]);
+        $up->execute([$gain, $code]);
         $gagne = ($up->rowCount() === 1);
 
         $q = $db->prepare("SELECT c.*, co.nom AS commerce_nom
@@ -90,17 +90,18 @@ class CouponC {
         }
 
         $exp = date('d/m/Y', strtotime($c['date_expiration']));
-        $success = ['ok' => true, 'code' => $c['code'], 'reduction' => (int)$c['reduction'],
+        $success = ['ok' => true, 'code' => $c['code'], 'gain_dt' => (int)$c['gain_dt'],
             'commerce' => $c['commerce_nom'], 'expiration' => $exp,
             'date_utilisation' => date('d/m/Y H:i', strtotime($c['date_utilisation'])),
-            'message' => "Coupon valide !"];
+            'message' => "La roulette a déterminé votre gain !"];
 
         if ($gagne) {
-            $_SESSION['coupon_valides'][$c['code']] = true;
+            $_SESSION['coupon_valides'][$c['code']] = $success;
             return $success;
         }
         if ((int)$c['utilise'] === 1) {
-            if (!empty($_SESSION['coupon_valides'][$c['code']])) {
+            $previous = $_SESSION['coupon_valides'][$c['code']] ?? null;
+            if (is_array($previous) && !empty($previous['gain_dt'])) {
                 $success['rejeu'] = true;
                 return $success;
             }
@@ -163,14 +164,10 @@ class CouponC {
         $errors = [];
         $quantite = filter_var($in['quantite'] ?? null, FILTER_VALIDATE_INT,
             ['options' => ['min_range' => 1, 'max_range' => self::MAX_PAR_LOT]]);
-        $reduction = filter_var($in['reduction'] ?? null, FILTER_VALIDATE_INT,
-            ['options' => ['min_range' => 1, 'max_range' => 100]]);
         $date = trim($in['date_expiration'] ?? '');
         $commerceBrut = trim($in['commerce_id'] ?? '');
 
         if ($quantite === false) { $errors[] = "La quantité doit être un nombre entre 1 et " . self::MAX_PAR_LOT . "."; }
-        if ($reduction === false) { $errors[] = "La réduction doit être un nombre entre 1 et 100."; }
-
         $d = DateTime::createFromFormat('Y-m-d', $date);
         if (!$d || $d->format('Y-m-d') !== $date) {
             $errors[] = "Date d'expiration invalide.";
@@ -188,7 +185,7 @@ class CouponC {
             }
         }
 
-        return [$errors, ['quantite' => $quantite, 'reduction' => $reduction,
+        return [$errors, ['quantite' => $quantite,
                           'date_expiration' => $date, 'commerce_id' => $commerce_id]];
     }
 
@@ -206,7 +203,7 @@ class CouponC {
                 if (++$essais > $data['quantite'] * 20 + 100) {
                     throw new RuntimeException("Impossible de générer assez de codes uniques.");
                 }
-                $coupon = new Coupon($this->generateCode(), $data['reduction'], $data['commerce_id'], $data['date_expiration'], $lot);
+                $coupon = new Coupon($this->generateCode(), 0, $data['commerce_id'], $data['date_expiration'], $lot);
                 try {
                     $stmt->execute([$coupon->getCode(), $coupon->getReduction(), $coupon->getCommerceId(),
                                     $coupon->getDateExpiration(), $coupon->getLot()]);

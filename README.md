@@ -8,7 +8,7 @@ VilleConnect is an intelligent platform for urban services. This repository cont
 - **Events**: View city events, register online (Front Office), manage events (Back Office).
 - **Reports**: Submit urban issues (Front Office), track and update their status (Back Office).
 - **Administration**: Statistics dashboard, user moderation (block/unblock), removal of inappropriate reports, admin management and an action log (Back Office).
-- **Coupons**: printed coupon codes are generated in batches (Back Office, CSV export) and verified by customers on the Offres page (Front Office); each coupon is single-use and expires. Import `database_eya_coupons.sql` if `database_eya.sql` was already imported.
+- **Coupons**: printed coupon codes are generated in batches (Back Office, CSV export) and verified by customers on the Offres page (Front Office); each coupon is single-use and expires. A valid code unlocks one roulette draw for a random gain of 10–100 DT.
 - MVC Architecture using PHP Object-Oriented Programming.
 - **Trajets**: Search for available rides by departure, destination and date, propose new rides, reserve available seats, manage published rides and view reservations (Front Office).
 
@@ -24,6 +24,8 @@ VilleConnect is an intelligent platform for urban services. This repository cont
 
 - Fresh install order: import `database.sql` for Events (it creates `villeconnect_evenements`), create the `villeconnect` database, then import `database_eya.sql`. That last script creates Commerce/Offre/Coupon and test coupons. **It is destructive:** it drops existing `Commerce`, `Offre` and `Coupon` tables before recreating them.
 - Existing install order: keep the existing `villeconnect` Commerce/Offre tables, import `database.sql` separately for Events if needed, then import `database_eya_coupons.sql` into `villeconnect`. It adds Coupon and test coupons without dropping the existing tables; this is the safe option for an existing installation.
+
+For an existing VilleConnect installation that already has the Coupon table, import `database_eya_coupon_roulette.sql` once into `villeconnect` to add the saved roulette gain column. New installs using either Coupon schema already get that column.
 
 Test codes inserted by the SQL scripts: `TEST-2345` (available), `TEST-USED` (already used), and `TEST-EXPR` (expired).
 

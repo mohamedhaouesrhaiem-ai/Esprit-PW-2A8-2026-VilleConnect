@@ -21,11 +21,11 @@ header('Content-Type: text/csv; charset=utf-8');
 header('Content-Disposition: attachment; filename="coupons_' . date('Ymd_His') . '.csv"');
 $out = fopen('php://output', 'w');
 fwrite($out, "\xEF\xBB\xBF"); // BOM UTF-8 pour Excel
-fputcsv($out, ['Code', 'Réduction (%)', 'Commerce', 'Expiration', 'Statut'], ';', '"', '');
+fputcsv($out, ['Code', 'Gain roulette (DT)', 'Commerce', 'Expiration', 'Statut'], ';', '"', '');
 foreach ($controller->getCoupons($statut, $lot) as $c) {
     fputcsv($out, [
         $c['code'],
-        (int)$c['reduction'],
+        $c['gain_dt'] !== null ? (int)$c['gain_dt'] : '',
         couponCsvText($c['commerce_nom'] ?? 'Tous'),
         date('d/m/Y', strtotime($c['date_expiration'])),
         $libelles[$c['statut']],

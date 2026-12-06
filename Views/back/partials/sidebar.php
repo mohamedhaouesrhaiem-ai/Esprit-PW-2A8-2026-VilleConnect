@@ -7,6 +7,9 @@
         <li class="nav-item mb-2">
             <a class="nav-link text-white <?php if ($currentPage == 'lieux') { echo 'bg-primary'; } ?>" href="admin_lieux.php">Lieux</a>
         </li>
+        <li class="nav-item mb-2">
+            <a class="nav-link text-white <?php if ($currentPage == 'coupons') { echo 'bg-primary'; } ?>" href="admin_coupons.php">Coupons</a>
+        </li>
     </ul>
     <div class="mt-auto pt-3 border-top border-secondary small">
         <a class="text-white d-block mb-2" href="../front/events.php">Voir le site</a>

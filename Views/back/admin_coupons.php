@@ -24,9 +24,11 @@ $flash = $_SESSION['coupon_flash'] ?? '';
 unset($_SESSION['coupon_flash']);
 
 $statut = $_GET['statut'] ?? '';
+if (!is_string($statut)) { $statut = ''; }
 if (!in_array($statut, ['disponible', 'utilise', 'expire'], true)) { $statut = ''; }
 $lots = $controller->getLots();
-$lot = (string)($_GET['lot'] ?? '');
+$lot = $_GET['lot'] ?? '';
+if (!is_string($lot)) { $lot = ''; }
 if (!in_array($lot, array_column($lots, 'lot'), true)) { $lot = ''; }
 
 $coupons = $controller->getCoupons($statut, $lot);

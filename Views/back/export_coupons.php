@@ -5,8 +5,10 @@ require_once __DIR__ . '/../../Controllers/CouponC.php';
 $controller = new CouponC();
 
 $statut = $_GET['statut'] ?? '';
+if (!is_string($statut)) { $statut = ''; }
 if (!in_array($statut, ['disponible', 'utilise', 'expire'], true)) { $statut = ''; }
-$lot = (string)($_GET['lot'] ?? '');
+$lot = $_GET['lot'] ?? '';
+if (!is_string($lot)) { $lot = ''; }
 if (!preg_match('/^\d{14}$/', $lot)) { $lot = ''; }
 
 $libelles = ['disponible' => 'Disponible', 'utilise' => 'Utilisé', 'expire' => 'Expiré'];

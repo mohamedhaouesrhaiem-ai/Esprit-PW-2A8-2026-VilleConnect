@@ -8,6 +8,7 @@ VilleConnect is an intelligent platform for urban services. This repository cont
 - **Events**: View city events, register online (Front Office), manage events (Back Office).
 - **Reports**: Submit urban issues (Front Office), track and update their status (Back Office).
 - **Administration**: Statistics dashboard, user moderation (block/unblock), removal of inappropriate reports, admin management and an action log (Back Office).
+- **Coupons**: printed coupon codes are generated in batches (Back Office, CSV export) and verified by customers on the Offres page (Front Office); each coupon is single-use and expires. Import `database_eya_coupons.sql` if `database_eya.sql` was already imported.
 - MVC Architecture using PHP Object-Oriented Programming.
 - **Trajets**: Search for available rides by departure, destination and date, propose new rides, reserve available seats, manage published rides and view reservations (Front Office).
 

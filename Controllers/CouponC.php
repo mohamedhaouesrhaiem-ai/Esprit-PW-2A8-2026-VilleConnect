@@ -90,14 +90,20 @@ class CouponC {
         }
 
         $exp = date('d/m/Y', strtotime($c['date_expiration']));
+        $success = ['ok' => true, 'code' => $c['code'], 'reduction' => (int)$c['reduction'],
+            'commerce' => $c['commerce_nom'], 'expiration' => $exp,
+            'date_utilisation' => date('d/m/Y H:i', strtotime($c['date_utilisation'])),
+            'message' => "Coupon valide !"];
 
         if ($gagne) {
-            return ['ok' => true, 'code' => $c['code'], 'reduction' => (int)$c['reduction'],
-                'commerce' => $c['commerce_nom'], 'expiration' => $exp,
-                'date_utilisation' => date('d/m/Y H:i', strtotime($c['date_utilisation'])),
-                'message' => "Coupon valide !"];
+            $_SESSION['coupon_valides'][$c['code']] = true;
+            return $success;
         }
         if ((int)$c['utilise'] === 1) {
+            if (!empty($_SESSION['coupon_valides'][$c['code']])) {
+                $success['rejeu'] = true;
+                return $success;
+            }
             return ['ok' => false, 'raison' => 'utilise',
                 'message' => "Ce coupon a déjà été utilisé" .
                     ($c['date_utilisation'] ? " le " . date('d/m/Y à H:i', strtotime($c['date_utilisation'])) : "") . "."];

@@ -102,6 +102,7 @@ $currentPage = 'offres';
         var btn = document.getElementById('couponBtn');
         var result = document.getElementById('couponResult');
         var validated = false; // une fois le coupon validé, on garde l'écran (preuve à montrer en boutique)
+        var storageKey = 'villeconnectCouponSuccess';
 
         function esc(s) { var d = document.createElement('div'); d.textContent = String(s); return d.innerHTML; }
         function alertBox(type, text) { result.innerHTML = '<div class="alert alert-' + type + ' mb-0">' + esc(text) + '</div>'; }
@@ -114,7 +115,18 @@ $currentPage = 'offres';
             btn.textContent = 'Vérifier';
         }
 
-        modal.addEventListener('shown.bs.modal', function () { if (!validated) { input.focus(); } });
+        function restoreSuccess() {
+            try {
+                var saved = sessionStorage.getItem(storageKey);
+                if (!saved) { return false; }
+                var data = JSON.parse(saved);
+                if (!data || data.ok !== true) { sessionStorage.removeItem(storageKey); return false; }
+                showSuccess(data);
+                return true;
+            } catch (e) { return false; }
+        }
+
+        modal.addEventListener('shown.bs.modal', function () { if (!validated && !restoreSuccess()) { input.focus(); } });
         modal.addEventListener('hidden.bs.modal', function () { if (!validated) { reset(); } });
 
         function showSuccess(d) {
@@ -129,11 +141,18 @@ $currentPage = 'offres';
                 '<div class="small">' + shop + '</div>' +
                 '<div class="small text-muted">Code ' + esc(d.code) + ' · expire le ' + esc(d.expiration) + '</div>' +
                 '<div class="small text-muted">Activé le ' + esc(d.date_utilisation) + '</div>' +
+                (d.rejeu ? '<div class="small text-muted mt-1">Coupon déjà activé depuis cet appareil.</div>' : '') +
                 '</div>' +
                 '<p class="small text-muted mt-2 mb-2">Présentez cet écran en caisse. Ce coupon est maintenant utilisé : ne fermez pas cette fenêtre avant votre passage en caisse.</p>' +
                 '<button type="button" class="btn btn-outline-primary w-100" id="couponAgain">Vérifier un autre coupon</button>';
-            document.getElementById('couponAgain').addEventListener('click', function () { reset(); input.focus(); });
+            document.getElementById('couponAgain').addEventListener('click', function () {
+                try { sessionStorage.removeItem(storageKey); } catch (e) {}
+                reset();
+                input.focus();
+            });
         }
+
+        restoreSuccess();
 
         form.addEventListener('submit', function (e) {
             e.preventDefault();
@@ -150,7 +169,11 @@ $currentPage = 'offres';
             })
             .then(function (r) { return r.json(); })
             .then(function (d) {
-                if (d.ok) { showSuccess(d); return; }
+                if (d.ok) {
+                    try { sessionStorage.setItem(storageKey, JSON.stringify(d)); } catch (e) {}
+                    showSuccess(d);
+                    return;
+                }
                 alertBox(d.raison === 'utilise' || d.raison === 'expire' ? 'warning' : 'danger', d.message || 'Code invalide.');
                 input.select();
             })

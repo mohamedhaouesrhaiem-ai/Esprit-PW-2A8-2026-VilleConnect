@@ -12,6 +12,10 @@ if (!is_string($lot)) { $lot = ''; }
 if (!preg_match('/^\d{14}$/', $lot)) { $lot = ''; }
 
 $libelles = ['disponible' => 'Disponible', 'utilise' => 'Utilisé', 'expire' => 'Expiré'];
+function couponCsvText($value) {
+    $value = (string)$value;
+    return preg_match('/^[=+\-@\t\r]/', $value) ? "'" . $value : $value;
+}
 
 header('Content-Type: text/csv; charset=utf-8');
 header('Content-Disposition: attachment; filename="coupons_' . date('Ymd_His') . '.csv"');
@@ -22,7 +26,7 @@ foreach ($controller->getCoupons($statut, $lot) as $c) {
     fputcsv($out, [
         $c['code'],
         (int)$c['reduction'],
-        $c['commerce_nom'] ?? 'Tous',
+        couponCsvText($c['commerce_nom'] ?? 'Tous'),
         date('d/m/Y', strtotime($c['date_expiration'])),
         $libelles[$c['statut']],
     ], ';', '"', '');

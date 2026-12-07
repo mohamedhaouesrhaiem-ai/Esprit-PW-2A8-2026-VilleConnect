@@ -49,4 +49,20 @@ function mobiliteStatut($t) {
     }
     return array('À venir', 'bg-success');
 }
+
+
+function mobiliteCarte($depart, $arrivee) {
+    $d=urlencode($depart . ', Tunisie');
+    $a=urlencode($arrivee . ', Tunisie');
+    $src='https://maps.google.com/maps?saddr=' . $d . '&daddr=' . $a . '&output=embed';
+    $lien='https://www.google.com/maps/dir/?api=1&origin=' . $d . '&destination=' . $a;
+
+    $html  = "<div class='mb-4'>";
+    $html .= "<div class='ratio ratio-16x9 rounded overflow-hidden border'>";
+    $html .= "<iframe src='" . htmlspecialchars($src) . "' title='Itinéraire' loading='lazy' style='border:0;'></iframe>";
+    $html .= "</div>";
+    $html .= "<p class='text-center mt-2 mb-0'><a href='" . htmlspecialchars($lien) . "' target='_blank' rel='noopener'>Ouvrir dans Google Maps</a></p>";
+    $html .= "</div>";
+    return $html;
+}
 ?>

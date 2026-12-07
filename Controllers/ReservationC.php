@@ -6,8 +6,8 @@ class ReservationC {const SELECT_BASE = "SELECT r.*, t.depart, t.arrivee, t.date
         p.nom AS passager_nom, c.nom AS conducteur_nom
         FROM Reservation r
         JOIN Trajet t ON r.trajet_id = t.id
-        JOIN Utilisateur p ON r.passager_id = p.id
-        JOIN Utilisateur c ON t.conducteur_id = c.id";
+        JOIN utilisateur p ON r.passager_id = p.id
+        JOIN utilisateur c ON t.conducteur_id = c.id";
 
 
 
@@ -100,6 +100,12 @@ class ReservationC {const SELECT_BASE = "SELECT r.*, t.depart, t.arrivee, t.date
             }
 
 
+            // Une seule réservation active par passager et par trajet (il peut la modifier).
+            if ($this->passagerADejaReserve($trajet['id'], $reservation->getPassagerId())) {
+                $db->rollBack();
+                return [false, "Vous avez déjà réservé ce trajet : modifiez votre réservation depuis « Mes réservations »."];
+            }
+
             $libres = (int) $trajet['places'] - $this->getPlacesReservees($trajet['id']);
             if ($reservation->getNbPlaces() > $libres) {
                 $db->rollBack();
@@ -124,7 +130,7 @@ class ReservationC {const SELECT_BASE = "SELECT r.*, t.depart, t.arrivee, t.date
             $sql = "UPDATE Reservation r JOIN Trajet t ON t.id = r.trajet_id
                     SET r.statut = 'annulee'
                     WHERE r.id = ? AND r.passager_id = ? AND r.statut = 'confirmee'
-                    AND t.date_depart > DATE_ADD(NOW(), INTERVAL 2 HOUR)";
+                    AND t.date_depart >= DATE_ADD(NOW(), INTERVAL 2 HOUR)";
             $q = config::getConnexion()->prepare($sql);
             $q->execute([$id, $passagerId]);
             return $q->rowCount() > 0;
@@ -213,6 +219,10 @@ class ReservationC {const SELECT_BASE = "SELECT r.*, t.depart, t.arrivee, t.date
             if ($r['trajet_statut'] !== 'actif' || strtotime($r['date_depart']) <= time()) {
                 $db->rollBack();
                 return [false, "Le trajet est annulé ou déjà parti : impossible de rétablir la réservation."];
+            }
+            if ($this->passagerADejaReserve($r['trajet_id'], $r['passager_id'])) {
+                $db->rollBack();
+                return [false, "Ce passager a déjà une réservation confirmée sur ce trajet."];
             }
             $libres = (int) $r['trajet_places'] - $this->getPlacesReservees($r['trajet_id']);
             if ((int) $r['nb_places'] > $libres) {

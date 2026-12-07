@@ -16,13 +16,14 @@ foreach (['depart', 'arrivee'] as $champ) {
 }
 $trajets = $errors ? [] : $controller->rechercher($depart, $arrivee, $date);
 $pageTitle = 'Trajets'; $currentPage = 'trajets';
-$extraScripts = '<script src="../assets/js/validation-trajet.js"></script>';
+$extraScripts = '<script src="../assets/js/validation-trajets.js"></script>';
 ?>
 <!DOCTYPE html>
 <html lang="fr">
 <head><?php require_once __DIR__ . '/../includes/head.php'; ?></head>
 <body>
     <?php require_once __DIR__ . '/../includes/spinner.php'; ?>
+    <?php require_once __DIR__ . '/../includes/mobilite_bg.php'; ?>
     <?php require_once __DIR__ . '/../includes/navbar.php'; ?>
     <?php require_once __DIR__ . '/../includes/mobilite_nav.php'; ?>
 
@@ -36,6 +37,8 @@ $extraScripts = '<script src="../assets/js/validation-trajet.js"></script>';
             <div class="col-md-3"><input type="date" name="date" class="form-control" value="<?= htmlspecialchars($date) ?>"></div>
             <div class="col-md-3"><button type="submit" class="btn btn-primary w-100">Rechercher</button></div>
         </form>
+        
+        <?php if ($depart !== '' && $arrivee !== '' && !$errors) { echo mobiliteCarte($depart, $arrivee); } ?>
 
         <?php if (empty($trajets) && !$errors): ?><p class="text-center">Aucun trajet disponible pour cette recherche.</p><?php endif; ?>
         <div class="row g-4">

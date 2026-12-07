@@ -20,16 +20,17 @@ if (isset($_GET['msg'])) {
     $code = $_GET['msg'];
 }
 
-$trajets = $controller->getByConducteur($uid);
+$trajets=$controller->getByConducteur($uid);
 
-$pageTitle = 'Mes trajets';
-$currentPage = 'trajets';
+$pageTitle='Mes trajets';
+$currentPage='trajets';
 ?>
 <!DOCTYPE html>
 <html lang="fr">
 <head><?php require_once __DIR__ . '/../includes/head.php'; ?></head>
 <body>
     <?php require_once __DIR__ . '/../includes/spinner.php'; ?>
+    <?php require_once __DIR__ . '/../includes/mobilite_bg.php'; ?>
     <?php require_once __DIR__ . '/../includes/navbar.php'; ?>
     <?php require_once __DIR__ . '/../includes/mobilite_nav.php'; ?>
 
@@ -58,7 +59,7 @@ $currentPage = 'trajets';
                     </td>
                     <td>
                         <a href="reservations_trajet.php?id=<?php echo (int) $t['id']; ?>" class="btn btn-outline-primary btn-sm">Voir les réservations</a>
-                        <?php if ($t['statut'] == 'actif') { ?>
+                        <?php if ($t['statut'] == 'actif' && strtotime($t['date_depart']) > time()) { ?>
                             <a href="modifier_trajet.php?id=<?php echo (int) $t['id']; ?>" class="btn btn-warning btn-sm">Modifier</a>
                             <form method="POST" style="display:inline;">
                                 <input type="hidden" name="annuler_id" value="<?php echo (int) $t['id']; ?>">

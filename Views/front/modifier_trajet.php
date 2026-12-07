@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../includes/front_guard.php';   // connexion obligatoire, définit $uid
+require_once __DIR__ . '/../includes/front_guard.php';
 require_once __DIR__ . '/../../Controllers/TrajetC.php';
 require_once __DIR__ . '/../../Controllers/ReservationC.php';
 require_once __DIR__ . '/../includes/mobilite_helpers.php';
@@ -17,7 +17,7 @@ if ($id > 0) {
 }
 
 $autorise = false;
-if ($trajet && (int) $trajet['conducteur_id'] == $uid && $trajet['statut'] == 'actif') {
+if ($trajet && (int) $trajet['conducteur_id'] == $uid && $trajet['statut'] == 'actif' && strtotime($trajet['date_depart']) > time()) {
     $autorise = true;
 }
 
@@ -73,13 +73,14 @@ $extraScripts = '<script src="../assets/js/validation-trajets.js"></script>';
 <head><?php require_once __DIR__ . '/../includes/head.php'; ?></head>
 <body>
     <?php require_once __DIR__ . '/../includes/spinner.php'; ?>
+    <?php require_once __DIR__ . '/../includes/mobilite_bg.php'; ?>
     <?php require_once __DIR__ . '/../includes/navbar.php'; ?>
     <div class="container py-5" style="min-height: 60vh;">
         <div class="row justify-content-center"><div class="col-md-6">
             <h2 class="text-center mb-4">Modifier un trajet</h2>
 
             <?php if (!$autorise) { ?>
-                <div class="alert alert-warning">Trajet introuvable, déjà annulé, ou vous n'en êtes pas le conducteur. <a href="mes_trajets.php">Mes trajets</a></div>
+                <div class="alert alert-warning">Trajet introuvable, annulé, déjà parti, ou vous n'en êtes pas le conducteur. <a href="mes_trajets.php">Mes trajets</a></div>
             <?php } else { ?>
 
                 <?php if (count($errors) > 0) { ?>

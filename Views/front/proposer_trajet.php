@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../includes/front_guard.php';   // connexion obligatoire, définit $uid
+require_once __DIR__ . '/../includes/front_guard.php';
 require_once __DIR__ . '/../../Controllers/TrajetC.php';
 require_once __DIR__ . '/../includes/mobilite_helpers.php';
 
@@ -42,6 +42,7 @@ $extraScripts = '<script src="../assets/js/validation-trajets.js"></script>';
 <head><?php require_once __DIR__ . '/../includes/head.php'; ?></head>
 <body>
     <?php require_once __DIR__ . '/../includes/spinner.php'; ?>
+    <?php require_once __DIR__ . '/../includes/mobilite_bg.php'; ?>
     <?php require_once __DIR__ . '/../includes/navbar.php'; ?>
     <?php require_once __DIR__ . '/../includes/mobilite_nav.php'; ?>
 

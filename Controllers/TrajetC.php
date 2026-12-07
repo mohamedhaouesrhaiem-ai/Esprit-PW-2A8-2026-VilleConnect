@@ -35,7 +35,7 @@ class TrajetC {
     const SELECT_BASE = "SELECT t.*, u.nom AS conducteur_nom,
         (t.places - COALESCE((SELECT SUM(r.nb_places) FROM Reservation r
                               WHERE r.trajet_id = t.id AND r.statut = 'confirmee'), 0)) AS places_restantes
-        FROM Trajet t JOIN Utilisateur u ON t.conducteur_id = u.id";
+        FROM Trajet t JOIN utilisateur u ON t.conducteur_id = u.id";
 
 
     // =====================================================================
@@ -44,7 +44,7 @@ class TrajetC {
 
     // Liste des utilisateurs (pour les listes déroulantes de conducteur).
     function getUtilisateurs() {
-        return config::getConnexion()->query("SELECT id, nom FROM Utilisateur ORDER BY nom")->fetchAll();
+        return config::getConnexion()->query("SELECT id, nom FROM utilisateur ORDER BY nom")->fetchAll();
     }
 
     // Front Office : trajets actifs et à venir, avec filtres facultatifs.
@@ -146,7 +146,9 @@ class TrajetC {
         $arrivee    = trim($in['arrivee'] ?? '');
         $date       = trim($in['date_depart'] ?? '');
         $places     = filter_var($in['places'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 8]]);
-        $prix       = filter_var(str_replace(',', '.', trim($in['prix'] ?? '')), FILTER_VALIDATE_FLOAT);
+        // Même règle que le JavaScript : chiffres, avec 1 ou 2 décimales (virgule ou point).
+        $prixTexte  = trim($in['prix'] ?? '');
+        $prix       = preg_match('/^[0-9]+([.,][0-9]{1,2})?$/', $prixTexte) ? (float) str_replace(',', '.', $prixTexte) : false;
 
         // 2) Le conducteur doit exister.
         $ids = array_map('intval', array_column($this->getUtilisateurs(), 'id'));
@@ -213,30 +215,56 @@ class TrajetC {
     // 5. MODIFICATION (UPDATE)
     // =====================================================================
 
-    // Front Office : seul le conducteur peut modifier, et seulement un trajet actif.
+    // Front Office : seul le conducteur peut modifier, et seulement un trajet actif pas encore parti.
     function updateTrajet($id, $conducteurId, $t) {
-        try {
-            $sql = "UPDATE Trajet SET depart = ?, arrivee = ?, date_depart = ?, places = ?, prix = ?
-                    WHERE id = ? AND conducteur_id = ? AND statut = 'actif'";
-            return config::getConnexion()->prepare($sql)->execute([
-                $t->getDepart(), $t->getArrivee(), $t->getDateDepart(),
-                $t->getPlaces(), $t->getPrix(), $id, $conducteurId
-            ]);
-        } catch (Exception $e) {
-            return false;
-        }
+        return $this->majTrajet($id, $t, $conducteurId);
     }
 
     // Back Office : l'administrateur peut aussi changer le conducteur.
     function updateTrajetAdmin($id, $t) {
+        return $this->majTrajet($id, $t, null);
+    }
+
+    // Mise à jour commune, dans une transaction : on verrouille le trajet (FOR UPDATE),
+    // puis on vérifie qu'on ne descend pas sous les places déjà réservées
+    // (une réservation concurrente ne peut donc pas passer entre la vérification et l'UPDATE).
+    // $conducteurId = null : appel du Back Office (le conducteur peut être changé).
+    private function majTrajet($id, $t, $conducteurId = null) {
+        $db = config::getConnexion();
         try {
-            $sql = "UPDATE Trajet SET conducteur_id = ?, depart = ?, arrivee = ?, date_depart = ?, places = ?, prix = ?
-                    WHERE id = ? AND statut = 'actif'";
-            return config::getConnexion()->prepare($sql)->execute([
-                $t->getConducteurId(), $t->getDepart(), $t->getArrivee(),
-                $t->getDateDepart(), $t->getPlaces(), $t->getPrix(), $id
+            $db->beginTransaction();
+
+            $q = $db->prepare("SELECT * FROM Trajet WHERE id = ? FOR UPDATE");
+            $q->execute([$id]);
+            $actuel = $q->fetch();
+
+            $refuse = !$actuel || $actuel['statut'] !== 'actif';
+            if (!$refuse && $conducteurId !== null) {
+                // Le conducteur ne modifie ni le trajet d'un autre, ni un trajet déjà parti.
+                $refuse = (int) $actuel['conducteur_id'] !== (int) $conducteurId
+                       || strtotime($actuel['date_depart']) <= time();
+            }
+            if (!$refuse) {
+                $q = $db->prepare("SELECT COALESCE(SUM(nb_places), 0) FROM Reservation WHERE trajet_id = ? AND statut = 'confirmee'");
+                $q->execute([$id]);
+                $refuse = $t->getPlaces() < (int) $q->fetchColumn();
+            }
+            if ($refuse) {
+                $db->rollBack();
+                return false;
+            }
+
+            $nouveauConducteur = ($conducteurId === null) ? $t->getConducteurId() : $actuel['conducteur_id'];
+            $db->prepare("UPDATE Trajet SET conducteur_id = ?, depart = ?, arrivee = ?, date_depart = ?, places = ?, prix = ?
+                          WHERE id = ?")->execute([
+                $nouveauConducteur, $t->getDepart(), $t->getArrivee(), $t->getDateDepart(),
+                $t->getPlaces(), $t->getPrix(), $id
             ]);
+
+            $db->commit();
+            return true;
         } catch (Exception $e) {
+            if ($db->inTransaction()) { $db->rollBack(); }
             return false;
         }
     }
@@ -258,7 +286,8 @@ class TrajetC {
             $sql = "UPDATE Trajet SET statut = 'annule' WHERE id = ? AND statut = 'actif'";
             $params = [$id];
             if ($conducteurId !== null) {
-                $sql .= " AND conducteur_id = ?";
+                // Le conducteur ne peut annuler que SON trajet, et seulement avant le départ.
+                $sql .= " AND conducteur_id = ? AND date_depart > NOW()";
                 $params[] = $conducteurId;
             }
             $q = $db->prepare($sql);

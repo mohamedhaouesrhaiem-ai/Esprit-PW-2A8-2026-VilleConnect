@@ -34,6 +34,7 @@ $currentPage = 'trajets';
 <head><?php require_once __DIR__ . '/../includes/head.php'; ?></head>
 <body>
     <?php require_once __DIR__ . '/../includes/spinner.php'; ?>
+    <?php require_once __DIR__ . '/../includes/mobilite_bg.php'; ?>
     <?php require_once __DIR__ . '/../includes/navbar.php'; ?>
     <div class="container py-5" style="min-height: 60vh;">
 

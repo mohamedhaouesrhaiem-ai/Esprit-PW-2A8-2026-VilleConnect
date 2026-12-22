@@ -1,6 +1,6 @@
-DROP DATABASE IF EXISTS villeconnect_evenements;
-CREATE DATABASE villeconnect_evenements CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
-USE villeconnect_evenements;
+DROP DATABASE IF EXISTS villeconnect;
+CREATE DATABASE villeconnect CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE villeconnect;
 
 CREATE TABLE Lieu (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -28,6 +28,7 @@ CREATE TABLE Inscription (
     evenement_id INT NOT NULL,
     nom_participant VARCHAR(255) NOT NULL,
     email_participant VARCHAR(255) NOT NULL,
+    statut VARCHAR(20) NOT NULL DEFAULT 'confirme',
     date_inscription TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     UNIQUE KEY uniq_participant (evenement_id, email_participant),
     FOREIGN KEY (evenement_id) REFERENCES Evenement(id) ON DELETE CASCADE
@@ -53,3 +54,6 @@ INSERT INTO Inscription (evenement_id, nom_participant, email_participant) VALUE
 (3, 'Karim Ben Ali', 'karim@example.com'),
 (3, 'Ines Missaoui', 'ines@example.com'),
 (4, 'Karim Ben Ali', 'karim@example.com');
+
+INSERT INTO Inscription (evenement_id, nom_participant, email_participant, statut) VALUES
+(3, 'Amine Gharbi', 'amine@example.com', 'attente');

@@ -1,0 +1,234 @@
+/* ==========================================================================
+   VilleConnect — Thème Global Front Office (Smart City & ODD 11)
+   Charte graphique : Bleu #0B3C5D | Vert #2ECC71 | Orange #F39C12
+                      Gris clair #F5F7FA | Gris foncé #2C3E50
+   Polices : Montserrat (titres, boutons, nav) & Open Sans (texte)
+   ========================================================================== */
+
+:root {
+    --primary: #0B3C5D;
+    --bs-primary: #0B3C5D;
+    --vc-blue: #0B3C5D;
+    --vc-blue-mid: #145a86;
+    --vc-blue-dark: #07283f;
+    --vc-green: #2ECC71;
+    --vc-green-dark: #25a25a;
+    --vc-orange: #F39C12;
+    --light: #F5F7FA;
+    --dark: #2C3E50;
+}
+
+body {
+    background-color: #F5F7FA;
+    color: #2C3E50;
+    font-family: 'Open Sans', sans-serif;
+}
+
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6,
+.btn, .navbar-brand, .navbar-nav .nav-link {
+    font-family: 'Montserrat', sans-serif;
+}
+
+/* Couleurs charte */
+.text-primary { color: #0B3C5D !important; }
+.bg-primary { background-color: #0B3C5D !important; }
+.border-primary { border-color: #0B3C5D !important; }
+
+.btn {
+    border-radius: 999px;
+    font-weight: 600;
+    transition: all .18s ease;
+}
+.btn-primary {
+    background-color: #0B3C5D !important;
+    border-color: #0B3C5D !important;
+    color: #fff !important;
+}
+.btn-primary:hover, .btn-primary:focus {
+    background-color: #07283f !important;
+    border-color: #07283f !important;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(11, 60, 93, 0.22);
+}
+.btn-outline-primary {
+    color: #0B3C5D !important;
+    border-color: #0B3C5D !important;
+}
+.btn-outline-primary:hover {
+    background-color: #0B3C5D !important;
+    border-color: #0B3C5D !important;
+    color: #fff !important;
+}
+.btn-success {
+    background-color: #2ECC71 !important;
+    border-color: #2ECC71 !important;
+    color: #fff !important;
+}
+.btn-success:hover {
+    background-color: #25a25a !important;
+    border-color: #25a25a !important;
+}
+.btn-warning {
+    background-color: #F39C12 !important;
+    border-color: #F39C12 !important;
+    color: #fff !important;
+}
+
+/* Navbar moderne */
+.vc-navbar {
+    background: rgba(255, 255, 255, 0.97) !important;
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid #e3ebf2;
+}
+.vc-navbar .navbar-brand {
+    height: auto !important;
+    padding-top: 14px;
+    padding-bottom: 14px;
+}
+.vc-brand-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #0B3C5D, #145a86);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    font-size: 1rem;
+    box-shadow: 0 4px 12px rgba(11, 60, 93, 0.2);
+}
+.vc-brand-icon::after {
+    content: "";
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #2ECC71;
+    border: 2px solid #fff;
+}
+.vc-navbar .navbar-nav .nav-link {
+    padding: 22px 12px !important;
+    margin-right: 4px !important;
+    color: #2C3E50 !important;
+    font-size: 0.84rem !important;
+    font-weight: 600 !important;
+    text-transform: none !important;
+    letter-spacing: 0.1px;
+    position: relative;
+}
+.vc-navbar .navbar-nav .nav-link:hover,
+.vc-navbar .navbar-nav .nav-link.active {
+    color: #0B3C5D !important;
+}
+@media (min-width: 992px) {
+    .vc-navbar .navbar-nav .nav-link.active::after {
+        content: "";
+        position: absolute;
+        left: 12px;
+        right: 12px;
+        bottom: 14px;
+        height: 3px;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #0B3C5D, #2ECC71);
+    }
+}
+.vc-nav-cta {
+    height: auto !important;
+    padding: 9px 20px !important;
+    border-radius: 999px !important;
+    font-size: 0.84rem !important;
+    background: linear-gradient(135deg, #2ECC71, #25a25a) !important;
+    border: none !important;
+    color: #fff !important;
+    box-shadow: 0 4px 12px rgba(46, 204, 113, 0.28);
+}
+.vc-nav-cta:hover {
+    filter: brightness(0.95);
+    transform: translateY(-1px);
+}
+
+/* En-têtes de page unifiés (Events, Commerces, Offres, etc.) */
+.page-header {
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 85% 20%, rgba(46, 204, 113, 0.22), transparent 45%),
+        linear-gradient(135deg, #07283f 0%, #0B3C5D 60%, #145a86 100%) !important;
+}
+.page-header::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    background-size: 36px 36px;
+    pointer-events: none;
+}
+.page-header .container { position: relative; z-index: 1; }
+.page-header h1 { font-weight: 800; letter-spacing: -0.4px; }
+
+/* Cartes & formulaires sur toutes les pages Front Office */
+.course-item,
+.card {
+    background: #fff !important;
+    border: 1px solid #e3ebf2 !important;
+    border-radius: 16px !important;
+    overflow: hidden;
+    box-shadow: 0 6px 20px rgba(11, 60, 93, 0.05);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+.course-item:hover,
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 26px rgba(11, 60, 93, 0.10);
+}
+.form-control, .form-select {
+    border-radius: 12px !important;
+    border-color: #d6e1eb;
+}
+.form-control:focus, .form-select:focus {
+    border-color: #145a86;
+    box-shadow: 0 0 0 0.2rem rgba(11, 60, 93, 0.12);
+}
+form.bg-light.rounded,
+div.bg-light.rounded {
+    background-color: #fff !important;
+    border: 1px solid #e3ebf2;
+    border-radius: 16px !important;
+    box-shadow: 0 4px 16px rgba(11, 60, 93, 0.05);
+}
+
+/* Badges et navigation secondaire (ex : mobilité) */
+.badge { border-radius: 999px; font-family: 'Montserrat', sans-serif; font-weight: 600; }
+.nav-pills .nav-link { border-radius: 999px; color: #0B3C5D; font-weight: 600; }
+.nav-pills .nav-link.active { background-color: #0B3C5D; color: #fff; }
+
+/* Footer Smart City */
+.vc-footer {
+    background: linear-gradient(135deg, #07283f 0%, #0B3C5D 100%) !important;
+    color: #dbe9f3;
+}
+.vc-footer a {
+    color: #dbe9f3;
+    text-decoration: none;
+    transition: color .15s ease;
+}
+.vc-footer a:hover { color: #2ECC71; }
+.vc-odd-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(46, 204, 113, 0.16);
+    border: 1px solid rgba(46, 204, 113, 0.4);
+    color: #a8f5c6;
+    border-radius: 999px;
+    padding: 5px 14px;
+    font-size: 0.78rem;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 600;
+}

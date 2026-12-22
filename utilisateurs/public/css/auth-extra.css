@@ -1,0 +1,18 @@
+/* Styles ajoutés pour l'inscription : case des conditions et captcha (indépendants du build Tailwind). */
+.vc-check { display: flex; align-items: flex-start; gap: .75rem; cursor: pointer; font-size: .875rem; line-height: 1.45; color: #344054; }
+.vc-check input[type="checkbox"] { width: 1.15rem; height: 1.15rem; margin-top: .15rem; flex-shrink: 0; accent-color: #0B3C5D; cursor: pointer; }
+.vc-captcha { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; margin-bottom: .35rem; }
+.vc-captcha img { border: 1px solid #d0d5dd; border-radius: .5rem; background: #f2f7fa; }
+.vc-captcha-refresh { border: 1px solid #d0d5dd; background: transparent; border-radius: .5rem; padding: .45rem .75rem; font-size: .8rem; color: #0B3C5D; cursor: pointer; }
+.vc-captcha-refresh:hover { background: #eaf2f8; }
+.vc-hint { font-size: .8rem; color: #667085; margin-bottom: .5rem; }
+.vc-question { font-size: 1rem; font-weight: 600; color: #101828; }
+.vc-legal h2 { font-size: 1.05rem; font-weight: 600; margin: 1.5rem 0 .4rem; color: #101828; }
+.vc-legal p, .vc-legal li { font-size: .9rem; line-height: 1.6; color: #475467; }
+.vc-legal ul { list-style: disc; padding-left: 1.25rem; margin: .4rem 0; }
+.vc-legal .vc-note { margin-top: 1.5rem; padding: .75rem 1rem; border-left: 4px solid #F39C12; background: #fff8eb; border-radius: .25rem; }
+.dark .vc-check, .dark .vc-hint, .dark .vc-legal p, .dark .vc-legal li { color: #98a2b3; }
+.dark .vc-question, .dark .vc-legal h2 { color: #f2f4f7; }
+.dark .vc-captcha img, .dark .vc-captcha-refresh { border-color: #344054; }
+.dark .vc-captcha-refresh { color: #d0d5dd; }
+.dark .vc-legal .vc-note { background: rgba(243, 156, 18, .12); }

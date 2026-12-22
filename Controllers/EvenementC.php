@@ -9,22 +9,22 @@ class EvenementC {
                     FROM Evenement e
                     JOIN Lieu l ON e.lieu_id = l.id";
 
-    public function getEvenements() {
+    public function getEvenements($tri = 'date') {
         $db = config::getConnexion();
-        $query = $db->query($this->sql . " ORDER BY e.date_evenement");
+        $query = $db->query($this->sql . $this->getOrdre($tri));
         return $this->ajouterInscrits($query->fetchAll());
     }
 
-    public function rechercherEvenements($mot) {
+    public function rechercherEvenements($mot, $tri = 'date') {
         $db = config::getConnexion();
-        $query = $db->prepare($this->sql . " WHERE e.titre LIKE ? ORDER BY e.date_evenement");
+        $query = $db->prepare($this->sql . " WHERE e.titre LIKE ?" . $this->getOrdre($tri));
         $query->execute(['%' . $mot . '%']);
         return $this->ajouterInscrits($query->fetchAll());
     }
 
-    public function getEvenementsByLieu($lieu_id) {
+    public function getEvenementsByLieu($lieu_id, $tri = 'date') {
         $db = config::getConnexion();
-        $query = $db->prepare($this->sql . " WHERE e.lieu_id = ? ORDER BY e.date_evenement");
+        $query = $db->prepare($this->sql . " WHERE e.lieu_id = ?" . $this->getOrdre($tri));
         $query->execute([$lieu_id]);
         return $this->ajouterInscrits($query->fetchAll());
     }
@@ -36,20 +36,46 @@ class EvenementC {
         $evenement = $query->fetch();
         if ($evenement) {
             $evenement['nb_inscrits'] = $this->compterInscrits($id);
+            $evenement['nb_attente'] = $this->compterAttente($id);
         }
         return $evenement;
     }
 
+    private function getOrdre($tri) {
+        if ($tri == 'prix') {
+            return " ORDER BY e.prix";
+        }
+        if ($tri == 'prix_desc') {
+            return " ORDER BY e.prix DESC";
+        }
+        if ($tri == 'titre') {
+            return " ORDER BY e.titre";
+        }
+        return " ORDER BY e.date_evenement";
+    }
+
     public function compterInscrits($evenement_id) {
         $db = config::getConnexion();
-        $query = $db->prepare("SELECT COUNT(*) FROM Inscription WHERE evenement_id = ?");
+        $query = $db->prepare("SELECT COUNT(*) FROM Inscription WHERE evenement_id = ? AND statut = 'confirme'");
         $query->execute([$evenement_id]);
         return $query->fetchColumn();
+    }
+
+    public function compterAttente($evenement_id) {
+        $db = config::getConnexion();
+        $query = $db->prepare("SELECT COUNT(*) FROM Inscription WHERE evenement_id = ? AND statut = 'attente'");
+        $query->execute([$evenement_id]);
+        return $query->fetchColumn();
+    }
+
+    public function getTaux($e) {
+        return round($e['nb_inscrits'] * 100 / $e['capacite']);
     }
 
     private function ajouterInscrits($evenements) {
         foreach ($evenements as $i => $e) {
             $evenements[$i]['nb_inscrits'] = $this->compterInscrits($e['id']);
+            $evenements[$i]['nb_attente'] = $this->compterAttente($e['id']);
         }
         return $evenements;
     }
@@ -79,6 +105,32 @@ class EvenementC {
             return 'Gratuit';
         }
         return $prix . ' DT';
+    }
+
+    public function getStatistiques() {
+        $db = config::getConnexion();
+        $stats = [];
+
+        $stats['nb_evenements'] = $db->query("SELECT COUNT(*) FROM Evenement")->fetchColumn();
+        $stats['nb_a_venir'] = $db->query("SELECT COUNT(*) FROM Evenement WHERE date_evenement > NOW()")->fetchColumn();
+        $stats['nb_confirmes'] = $db->query("SELECT COUNT(*) FROM Inscription WHERE statut = 'confirme'")->fetchColumn();
+        $stats['nb_attente'] = $db->query("SELECT COUNT(*) FROM Inscription WHERE statut = 'attente'")->fetchColumn();
+
+        $capacite = $db->query("SELECT SUM(capacite) FROM Evenement")->fetchColumn();
+        if ($capacite > 0) {
+            $stats['taux_moyen'] = round($stats['nb_confirmes'] * 100 / $capacite);
+        } else {
+            $stats['taux_moyen'] = 0;
+        }
+
+        $revenus = $db->query("SELECT SUM(e.prix) FROM Inscription i JOIN Evenement e ON i.evenement_id = e.id WHERE i.statut = 'confirme'")->fetchColumn();
+        $stats['revenus'] = $revenus + 0;
+
+        $stats['populaires'] = $db->query("SELECT e.titre, COUNT(i.id) AS total FROM Evenement e JOIN Inscription i ON i.evenement_id = e.id WHERE i.statut = 'confirme' GROUP BY e.id, e.titre ORDER BY total DESC LIMIT 3")->fetchAll();
+
+        $stats['par_lieu'] = $db->query("SELECT l.nom, l.ville, COUNT(DISTINCT e.id) AS nb_evenements, COUNT(i.id) AS nb_inscrits FROM Lieu l LEFT JOIN Evenement e ON e.lieu_id = l.id LEFT JOIN Inscription i ON i.evenement_id = e.id AND i.statut = 'confirme' GROUP BY l.id, l.nom, l.ville ORDER BY nb_evenements DESC")->fetchAll();
+
+        return $stats;
     }
 
     public function verifier($id, $titre, $description, $date, $lieu_id, $capacite, $prix) {

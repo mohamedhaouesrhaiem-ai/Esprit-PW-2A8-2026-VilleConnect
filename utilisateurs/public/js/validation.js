@@ -10,12 +10,10 @@
       email: ['required', 'email'],
       password: ['required', 'min8'],
       password_confirm: ['required', 'match:password'],
-      captcha: ['required'],
       accept_terms: ['checked']
     },
     forgot: {
       email: ['required', 'email'],
-      captcha: ['required']
     },
     reset: {
       password: ['required', 'min8'],
@@ -38,7 +36,7 @@
     var value = field.type === 'file' ? '' : field.value.trim();
 
     if (rule === 'required') {
-      return value === '' ? 'Ce champ est obligatoire.' : '';
+      return value === '' ? (field.getAttribute('data-message') || 'Ce champ est obligatoire.') : '';
     }
     if (rule === 'checked') {
       return field.checked ? '' : "Vous devez accepter les conditions d'utilisation et la politique de confidentialité.";

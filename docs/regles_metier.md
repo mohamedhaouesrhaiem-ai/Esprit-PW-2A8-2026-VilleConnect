@@ -53,3 +53,6 @@ Entités liées par une jointure : Lieu (1) - Evenement (N) - Inscription (N)
 
 ### A18 - Statistiques des événements
 L'administrateur consulte un tableau de bord : nombre d'événements (dont à venir), inscriptions confirmées, liste d'attente, recettes (prix des inscriptions confirmées), taux de remplissage global (confirmés / capacité totale), top 3 des événements et activité par lieu. Seules les inscriptions confirmées sont comptées dans les recettes et les taux.
+
+### A19 - Photo de l'événement
+L'administrateur peut ajouter une photo à chaque événement (jpg, png ou webp, 2 Mo maximum). Sans photo, une illustration est choisie d'après le titre. La photo apparaît dans la liste des événements, la page d'inscription et le Back Office.

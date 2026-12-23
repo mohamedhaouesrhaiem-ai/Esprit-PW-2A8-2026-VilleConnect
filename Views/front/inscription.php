@@ -53,6 +53,7 @@ $extraScripts = '<script src="../assets/js/validation-events.js"></script>';
                 <?php if (!$evenement) { ?>
                     <div class="alert alert-warning">Événement introuvable. <a href="events.php">Retour aux événements</a></div>
                 <?php } else { ?>
+                    <img class="img-fluid rounded mb-3" src="../assets/<?= $ec->getImage($evenement) ?>" alt="">
                     <div class="alert alert-info">
                         <strong><?= htmlspecialchars($evenement['titre']) ?></strong><br>
                         <?= date('d/m/Y H:i', strtotime($evenement['date_evenement'])) ?> - <?= htmlspecialchars($evenement['lieu_nom']) ?>, <?= htmlspecialchars($evenement['lieu_ville']) ?><br>

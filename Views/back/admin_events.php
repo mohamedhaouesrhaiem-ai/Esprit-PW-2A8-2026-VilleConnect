@@ -83,15 +83,16 @@ ob_start();
 
 <table class="table table-bordered bg-white">
     <thead class="table-dark">
-        <tr><th>Titre</th><th>Date</th><th>Lieu</th><th>Prix</th><th>Inscrits</th><th>Remplissage</th><th>Recette</th><th>Statut</th><th>Actions</th></tr>
+        <tr><th>Photo</th><th>Titre</th><th>Date</th><th>Lieu</th><th>Prix</th><th>Inscrits</th><th>Remplissage</th><th>Recette</th><th>Statut</th><th>Actions</th></tr>
     </thead>
     <tbody>
         <?php if (empty($evenements)) { ?>
-            <tr><td colspan="9" class="text-center">Aucun événement.</td></tr>
+            <tr><td colspan="10" class="text-center">Aucun événement.</td></tr>
         <?php } ?>
         <?php foreach ($evenements as $e) { ?>
         <?php $statut = $ec->getStatut($e); ?>
         <tr>
+            <td><img src="../assets/<?= $ec->getImage($e) ?>" style="height: 45px; width: 70px; object-fit: cover;" alt=""></td>
             <td><?= htmlspecialchars($e['titre']) ?></td>
             <td><?= date('d/m/Y H:i', strtotime($e['date_evenement'])) ?></td>
             <td><?= htmlspecialchars($e['lieu_nom']) ?> (<?= htmlspecialchars($e['lieu_ville']) ?>)</td>

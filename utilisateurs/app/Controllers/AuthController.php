@@ -78,7 +78,7 @@ class AuthController extends Controller
             }
             // le défi est à usage unique : on le vérifie à chaque envoi, même si d'autres erreurs existent
             if (!Captcha::verify((string) ($_POST['captcha'] ?? ''))) {
-                $errors[] = 'Le code de vérification est incorrect ou expiré. Veuillez réessayer.';
+                $errors[] = 'La vérification anti-robot a échoué. Cochez la case et réessayez.';
             }
 
             $role = $errors ? null : Role::findByName($old['role']);
@@ -126,7 +126,7 @@ class AuthController extends Controller
                 $errors[] = 'L\'adresse email n\'est pas valide.';
             }
             if (!Captcha::verify((string) ($_POST['captcha'] ?? ''))) {
-                $errors[] = 'Le code de vérification est incorrect ou expiré. Veuillez réessayer.';
+                $errors[] = 'La vérification anti-robot a échoué. Cochez la case et réessayez.';
             }
 
             if (!$errors) {

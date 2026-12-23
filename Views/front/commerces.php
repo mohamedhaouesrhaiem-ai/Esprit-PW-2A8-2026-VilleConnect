@@ -9,6 +9,7 @@ $categorie_id = in_array($categorie_id, $categorieIds, true) ? $categorie_id : '
 $recherche = trim($_GET['q'] ?? '');
 
 $commerces = $controller->getCommerces($categorie_id, $recherche);
+$images = [1 => 'alimentation', 2 => 'cafe', 3 => 'mode', 4 => 'sante'];
 $pageTitle = 'Commerces Locaux';
 $currentPage = 'commerces';
 ?>
@@ -52,7 +53,7 @@ $currentPage = 'commerces';
                 <div class="col-lg-4 col-md-6">
                     <div class="course-item bg-light">
                         <div class="position-relative overflow-hidden">
-                            <img class="img-fluid" src="../assets/img/course-<?= ((int)$c['id'] % 3) + 1 ?>.jpg" alt="">
+                            <img class="img-fluid" src="../assets/img/commerces/<?= $images[(int)$c['categorie_id']] ?? 'defaut' ?>.svg" alt="">
                             <div class="w-100 d-flex justify-content-center position-absolute bottom-0 start-0 mb-4">
                                 <a href="offres.php?commerce_id=<?= (int)$c['id'] ?>" class="btn btn-primary" style="border-radius: 30px;">Voir les offres</a>
                             </div>

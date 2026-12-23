@@ -107,6 +107,58 @@ class EvenementC {
         return $prix . ' DT';
     }
 
+    public function uploaderImage($fichier) {
+        if (!isset($fichier['name']) || $fichier['error'] == UPLOAD_ERR_NO_FILE) {
+            return '';
+        }
+        if ($fichier['error'] != UPLOAD_ERR_OK) {
+            return false;
+        }
+        $extension = strtolower(pathinfo($fichier['name'], PATHINFO_EXTENSION));
+        if (!in_array($extension, ['jpg', 'jpeg', 'png', 'webp'])) {
+            return false;
+        }
+        if ($fichier['size'] > 2 * 1024 * 1024) {
+            return false;
+        }
+        $dossier = __DIR__ . '/../Views/assets/uploads/evenements/';
+        if (!is_dir($dossier)) {
+            mkdir($dossier, 0777, true);
+        }
+        $nom = 'event_' . uniqid() . '.' . $extension;
+        move_uploaded_file($fichier['tmp_name'], $dossier . $nom);
+        return $nom;
+    }
+
+    public function getImage($evenement) {
+        if (!empty($evenement['image'])) {
+            return 'uploads/evenements/' . $evenement['image'];
+        }
+        $titre = strtolower($evenement['titre']);
+        if (strpos($titre, 'patrimoine') !== false) {
+            return 'img/evenements/patrimoine.svg';
+        }
+        if (strpos($titre, 'recyclage') !== false) {
+            return 'img/evenements/recyclage.svg';
+        }
+        if (strpos($titre, 'photo') !== false) {
+            return 'img/evenements/photo.svg';
+        }
+        if (strpos($titre, 'musique') !== false || strpos($titre, 'concert') !== false) {
+            return 'img/evenements/concert.svg';
+        }
+        if (strpos($titre, 'march') !== false) {
+            return 'img/evenements/marche.svg';
+        }
+        if (strpos($titre, 'sport') !== false || strpos($titre, 'course') !== false) {
+            return 'img/evenements/sport.svg';
+        }
+        if (strpos($titre, 'atelier') !== false) {
+            return 'img/evenements/atelier.svg';
+        }
+        return 'img/evenements/general.svg';
+    }
+
     public function getStatistiques() {
         $db = config::getConnexion();
         $stats = [];
@@ -193,20 +245,7 @@ class EvenementC {
 
     public function addEvenement($evenement) {
         $db = config::getConnexion();
-        $query = $db->prepare("INSERT INTO Evenement (titre, description, date_evenement, capacite, prix, lieu_id) VALUES (?, ?, ?, ?, ?, ?)");
-        $query->execute([
-            $evenement->getTitre(),
-            $evenement->getDescription(),
-            date('Y-m-d H:i:s', strtotime($evenement->getDateEvenement())),
-            $evenement->getCapacite(),
-            $evenement->getPrix(),
-            $evenement->getLieuId()
-        ]);
-    }
-
-    public function updateEvenement($id, $evenement) {
-        $db = config::getConnexion();
-        $query = $db->prepare("UPDATE Evenement SET titre = ?, description = ?, date_evenement = ?, capacite = ?, prix = ?, lieu_id = ? WHERE id = ?");
+        $query = $db->prepare("INSERT INTO Evenement (titre, description, date_evenement, capacite, prix, lieu_id, image) VALUES (?, ?, ?, ?, ?, ?, ?)");
         $query->execute([
             $evenement->getTitre(),
             $evenement->getDescription(),
@@ -214,6 +253,21 @@ class EvenementC {
             $evenement->getCapacite(),
             $evenement->getPrix(),
             $evenement->getLieuId(),
+            $evenement->getImage()
+        ]);
+    }
+
+    public function updateEvenement($id, $evenement) {
+        $db = config::getConnexion();
+        $query = $db->prepare("UPDATE Evenement SET titre = ?, description = ?, date_evenement = ?, capacite = ?, prix = ?, lieu_id = ?, image = ? WHERE id = ?");
+        $query->execute([
+            $evenement->getTitre(),
+            $evenement->getDescription(),
+            date('Y-m-d H:i:s', strtotime($evenement->getDateEvenement())),
+            $evenement->getCapacite(),
+            $evenement->getPrix(),
+            $evenement->getLieuId(),
+            $evenement->getImage(),
             $id
         ]);
     }

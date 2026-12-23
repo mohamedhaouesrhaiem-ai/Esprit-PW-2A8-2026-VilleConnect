@@ -14,6 +14,7 @@ $lieu_id = '';
 $capacite = 50;
 $prix = 0;
 $erreurs = [];
+$imageActuelle = '';
 
 if (isset($_POST['enregistrer'])) {
     $titre = trim($_POST['titre']);
@@ -24,8 +25,12 @@ if (isset($_POST['enregistrer'])) {
     $prix = trim($_POST['prix']);
 
     $erreurs = $ec->verifier(0, $titre, $description, $date, $lieu_id, $capacite, $prix);
+    $image = $ec->uploaderImage($_FILES['image']);
+    if ($image === false) {
+        $erreurs[] = "La photo doit être un fichier jpg, png ou webp de 2 Mo maximum.";
+    }
     if (empty($erreurs)) {
-        $evenement = new Evenement($titre, $description, $date, $lieu_id, $capacite, $prix);
+        $evenement = new Evenement($titre, $description, $date, $lieu_id, $capacite, $prix, $image);
         $ec->addEvenement($evenement);
         header('Location: admin_events.php');
         exit;

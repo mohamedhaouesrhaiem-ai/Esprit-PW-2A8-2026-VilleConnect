@@ -66,7 +66,7 @@ $currentPage = 'events';
                 <div class="col-lg-4 col-md-6">
                     <div class="course-item bg-light">
                         <div class="position-relative overflow-hidden">
-                            <img class="img-fluid" src="../assets/img/course-1.jpg" alt="">
+                            <img class="img-fluid" src="../assets/<?= $ec->getImage($e) ?>" alt="">
                             <span class="badge bg-<?= $ec->getBadge($statut) ?> position-absolute top-0 end-0 m-3"><?= $statut ?></span>
                             <div class="w-100 d-flex justify-content-center position-absolute bottom-0 start-0 mb-4">
                                 <?php if ($statut == 'À venir') { ?>

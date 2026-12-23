@@ -28,6 +28,7 @@ CREATE TABLE Evenement (
     capacite INT NOT NULL DEFAULT 50,
     prix DECIMAL(8,2) NOT NULL DEFAULT 0,
     lieu_id INT NOT NULL,
+    image VARCHAR(255) NULL,
     FOREIGN KEY (lieu_id) REFERENCES Lieu(id) ON DELETE RESTRICT
 );
 

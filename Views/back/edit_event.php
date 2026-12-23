@@ -27,6 +27,7 @@ $lieu_id = $evenement['lieu_id'];
 $capacite = $evenement['capacite'];
 $prix = $evenement['prix'];
 $erreurs = [];
+$imageActuelle = $evenement['image'];
 
 if (isset($_POST['enregistrer'])) {
     $titre = trim($_POST['titre']);
@@ -37,8 +38,14 @@ if (isset($_POST['enregistrer'])) {
     $prix = trim($_POST['prix']);
 
     $erreurs = $ec->verifier($id, $titre, $description, $date, $lieu_id, $capacite, $prix);
+    $image = $ec->uploaderImage($_FILES['image']);
+    if ($image === false) {
+        $erreurs[] = "La photo doit être un fichier jpg, png ou webp de 2 Mo maximum.";
+    } elseif ($image == '') {
+        $image = $imageActuelle;
+    }
     if (empty($erreurs)) {
-        $evenement = new Evenement($titre, $description, $date, $lieu_id, $capacite, $prix);
+        $evenement = new Evenement($titre, $description, $date, $lieu_id, $capacite, $prix, $image);
         $ec->updateEvenement($id, $evenement);
         $ic = new InscriptionC();
         $ic->promouvoirAttente($id);

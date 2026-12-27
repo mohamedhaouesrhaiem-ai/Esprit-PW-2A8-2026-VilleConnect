@@ -1,6 +1,6 @@
 <?php
-require_once __DIR__ . '/../config.php';
-require_once __DIR__ . '/../Models/Coupon.php';
+require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../models/Coupon.php';
 
 class CouponC {
     // 32 caractères sans 0/O/1/I pour éviter les confusions sur un coupon imprimé.
@@ -14,6 +14,23 @@ class CouponC {
     const SQL_STATUT = "CASE WHEN c.utilise = 1 THEN 'utilise'
                              WHEN c.date_expiration < CURDATE() THEN 'expire'
                              ELSE 'disponible' END";
+
+    // La table Coupon n'est pas dans tous les fichiers SQL : on la crée si elle manque.
+    function __construct() {
+        config::getConnexion()->exec("CREATE TABLE IF NOT EXISTS Coupon (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                code VARCHAR(20) NOT NULL UNIQUE,
+                reduction TINYINT UNSIGNED NOT NULL,
+                gain_dt TINYINT UNSIGNED NULL DEFAULT NULL,
+                commerce_id INT NULL,
+                date_expiration DATE NOT NULL,
+                utilise TINYINT(1) NOT NULL DEFAULT 0,
+                date_utilisation DATETIME NULL,
+                lot CHAR(14) NOT NULL,
+                date_creation DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (commerce_id) REFERENCES Commerce(id) ON DELETE CASCADE
+            )");
+    }
 
     /* ---------- Codes ---------- */
 

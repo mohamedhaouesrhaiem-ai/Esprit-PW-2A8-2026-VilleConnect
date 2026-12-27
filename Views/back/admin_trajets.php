@@ -1,12 +1,17 @@
 <?php
-require_once __DIR__ . '/admin_guard.php';
-require_once __DIR__ . '/../../Controllers/TrajetC.php';
-require_once __DIR__ . '/../includes/mobilite_helpers.php';
+require_once __DIR__ . '/../../includes/back/admin_guard.php';
+require_once __DIR__ . '/../../controllers/TrajetC.php';
+require_once __DIR__ . '/../../includes/mobilite_helpers.php';
 
 $controller = new TrajetC();
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $msg = 'erreur';
+
+    if (!mobiliteCsrfValide()) {
+        header('Location: admin_trajets.php?msg=expire');
+        exit;
+    }
 
     if (isset($_POST['delete_id'])) {
         $id = (int) $_POST['delete_id'];
@@ -48,13 +53,16 @@ if ($code == 'cree') {
 } elseif ($code == 'introuvable') {
     $typeMessage = 'warning';
     $texteMessage = 'Trajet introuvable.';
+} elseif ($code == 'expire') {
+    $typeMessage = 'danger';
+    $texteMessage = 'Formulaire expiré. Réessayez.';
 } elseif ($code == 'erreur') {
     $typeMessage = 'danger';
     $texteMessage = 'Action impossible.';
 }
 
 $recherche = '';
-if (isset($_GET['q'])) {
+if (isset($_GET['q']) && is_string($_GET['q'])) {
     $recherche = trim($_GET['q']);
 }
 $statut = '';
@@ -71,7 +79,10 @@ ob_start();
 ?>
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h2>Gestion des Trajets</h2>
-    <a href="add_trajet.php" class="btn btn-success">+ Nouveau Trajet</a>
+    <div>
+        <a href="admin_trajets_stats.php" class="btn btn-primary"><i class="fa fa-chart-bar me-1"></i>Statistiques</a>
+        <a href="add_trajet.php" class="btn btn-success">+ Nouveau Trajet</a>
+    </div>
 </div>
 
 <?php if ($texteMessage != '') { ?>
@@ -110,11 +121,11 @@ ob_start();
 
 <form method="GET" class="row g-2 mb-3">
     <div class="col-md-5">
-        <input type="text" name="q" class="form-control" placeholder="Rechercher (départ, arrivée, conducteur)"
+        <input type="text" name="q" aria-label="Rechercher un trajet" class="form-control" placeholder="Rechercher (départ, arrivée, conducteur)"
                value="<?php echo htmlspecialchars($recherche); ?>">
     </div>
     <div class="col-md-4">
-        <select name="statut" class="form-control">
+        <select name="statut" class="form-select" aria-label="Statut">
             <option value="">Tous les statuts</option>
             <option value="actif" <?php if ($statut == 'actif') { echo 'selected'; } ?>>Actifs</option>
             <option value="annule" <?php if ($statut == 'annule') { echo 'selected'; } ?>>Annulés</option>
@@ -156,6 +167,7 @@ ob_start();
                     <a href="edit_trajet.php?id=<?php echo (int) $t['id']; ?>" class="btn btn-primary btn-sm">Modifier</a>
 
                     <form method="POST" style="display:inline;">
+                    <?php echo mobiliteChampCsrf(); ?>
                         <input type="hidden" name="annuler_id" value="<?php echo (int) $t['id']; ?>">
                         <button type="submit" class="btn btn-warning btn-sm"
                                 onclick="return confirm('Annuler ce trajet et ses réservations ?')">Annuler</button>
@@ -163,6 +175,7 @@ ob_start();
                 <?php } ?>
 
                 <form method="POST" style="display:inline;">
+                    <?php echo mobiliteChampCsrf(); ?>
                     <input type="hidden" name="delete_id" value="<?php echo (int) $t['id']; ?>">
                     <button type="submit" class="btn btn-danger btn-sm"
                             onclick="return confirm('Supprimer définitivement ce trajet et ses réservations ?')">Supprimer</button>

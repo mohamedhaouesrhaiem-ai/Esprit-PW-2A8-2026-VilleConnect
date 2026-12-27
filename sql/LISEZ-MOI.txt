@@ -1,0 +1,8 @@
+Installation neuve : importer seulement database_complet.sql (il efface l'ancienne base villeconnect et la recrée entière).
+
+Base déjà installée : importer seulement mise_a_jour.sql (il n'efface rien : coupons, conducteur Ezzeddine, espace commerçant, sécurité de la connexion). On peut l'importer plusieurs fois..
+
+Les autres fichiers sont les morceaux de chaque module. Ils sont déjà dans database_complet.sql : ne pas les importer en plus.
+
+Module Trajets : les nouvelles tables (trajets_metier.sql) se créent toutes seules à la première visite, rien à importer.
+Pour la démonstration, importer demo_trajets.sql juste avant : il ajoute un trajet qui part dans 1 heure, un trajet complet et un trajet terminé à noter. Il n'efface rien. database_complet.sql contient déjà ces exemples.

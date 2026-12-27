@@ -1,11 +1,13 @@
 <?php
-require_once __DIR__ . '/../config.php';
-require_once __DIR__ . '/../Models/Reclamation.php';
+require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../models/Reclamation.php';
 require_once __DIR__ . '/ReponseReclamationC.php';
+
+define('DOSSIER_PDF', '../../uploads/reclamations/');
+define('TAILLE_MAX_PDF', 2 * 1024 * 1024);
 
 class ReclamationC {
 
-    // Valeurs autorisées
     function getTypes() {
         return ['Commerce', 'Trajet', 'Événement', 'Signalement', 'Compte', 'Autre'];
     }
@@ -14,7 +16,25 @@ class ReclamationC {
         return ['En attente', 'En cours', 'Traitée', 'Rejetée'];
     }
 
-    /* ---------- Utilisateurs (table du module de Mohamed Jaafer) ---------- */
+    function couleurStatut($statut) {
+        switch ($statut) {
+            case 'En attente':
+                return 'bg-secondary';
+            case 'En cours':
+                return 'bg-warning text-dark';
+            case 'Traitée':
+                return 'bg-success';
+            default:
+                return 'bg-danger';
+        }
+    }
+
+    function ajouterCouleurs($reclamations) {
+        foreach ($reclamations as $key => $r) {
+            $reclamations[$key]['couleur'] = $this->couleurStatut($r['statut']);
+        }
+        return $reclamations;
+    }
 
     function getUtilisateurs() {
         $sql = "SELECT * FROM utilisateur";
@@ -27,7 +47,6 @@ class ReclamationC {
             echo 'Error: ' . $e->getMessage();
             return [];
         }
-        // nom affiché : "Prénom Nom" si la table contient le prénom
         foreach ($utilisateurs as $key => $u) {
             if (isset($u['prenom'])) {
                 $utilisateurs[$key]['nom_complet'] = $u['prenom'] . ' ' . $u['nom'];
@@ -38,7 +57,6 @@ class ReclamationC {
         return $utilisateurs;
     }
 
-    // Ajoute le nom de l'utilisateur à chaque réclamation
     function ajouterNoms($reclamations) {
         $utilisateurs = $this->getUtilisateurs();
         foreach ($reclamations as $key => $r) {
@@ -52,8 +70,6 @@ class ReclamationC {
         return $reclamations;
     }
 
-    /* ---------- Contrôle de saisie ---------- */
-
     function valider($utilisateurId, $type, $sujet, $description) {
         $erreurs = [];
         if (empty($utilisateurId)) {
@@ -62,20 +78,61 @@ class ReclamationC {
         if (!in_array($type, $this->getTypes())) {
             $erreurs[] = "Veuillez choisir un type de réclamation.";
         }
-        if (strlen(trim($sujet)) < 5) {
-            $erreurs[] = "Le sujet doit contenir au moins 5 caractères.";
+        $taille = mb_strlen(trim($sujet));
+        if ($taille < 5 || $taille > 150) {
+            $erreurs[] = "Le sujet doit contenir entre 5 et 150 caractères.";
         }
-        if (strlen(trim($description)) < 20) {
-            $erreurs[] = "La description doit contenir au moins 20 caractères.";
+        $taille = mb_strlen(trim($description));
+        if ($taille < 20 || $taille > 2000) {
+            $erreurs[] = "La description doit contenir entre 20 et 2000 caractères.";
         }
         return $erreurs;
     }
 
-    /* ---------- CRUD ---------- */
+    function enregistrerPdf($fichier) {
+        $resultat = ['nom' => '', 'erreur' => ''];
+        if ($fichier['error'] == 4) {
+            return $resultat;
+        }
+        if ($fichier['error'] != 0) {
+            $resultat['erreur'] = "Le fichier n'a pas pu être envoyé.";
+            return $resultat;
+        }
+        $extension = strtolower(pathinfo($fichier['name'], PATHINFO_EXTENSION));
+        if ($extension != 'pdf') {
+            $resultat['erreur'] = "La pièce jointe doit être un fichier PDF.";
+            return $resultat;
+        }
+        // Le nom peut mentir : on regarde aussi le début du fichier.
+        if (file_get_contents($fichier['tmp_name'], false, null, 0, 5) !== '%PDF-') {
+            $resultat['erreur'] = "La pièce jointe doit être un fichier PDF.";
+            return $resultat;
+        }
+        if ($fichier['size'] > TAILLE_MAX_PDF) {
+            $resultat['erreur'] = "Le PDF ne doit pas dépasser 2 Mo.";
+            return $resultat;
+        }
+        if (!is_dir(DOSSIER_PDF)) {
+            mkdir(DOSSIER_PDF, 0755, true);
+        }
+        $nom = 'reclamation_' . time() . '_' . rand(1000, 9999) . '.pdf';
+        if (move_uploaded_file($fichier['tmp_name'], DOSSIER_PDF . $nom)) {
+            $resultat['nom'] = $nom;
+        } else {
+            $resultat['erreur'] = "Le fichier n'a pas pu être enregistré.";
+        }
+        return $resultat;
+    }
+
+    function supprimerPdf($nom) {
+        if (!empty($nom) && file_exists(DOSSIER_PDF . $nom)) {
+            unlink(DOSSIER_PDF . $nom);
+        }
+    }
 
     function addReclamation($reclamation) {
-        $sql = "INSERT INTO Reclamation (utilisateur_id, type, sujet, description)
-                VALUES (:utilisateur_id, :type, :sujet, :description)";
+        $sql = "INSERT INTO Reclamation (utilisateur_id, type, sujet, description, fichier)
+                VALUES (:utilisateur_id, :type, :sujet, :description, :fichier)";
         $db = config::getConnexion();
         try {
             $query = $db->prepare($sql);
@@ -83,7 +140,8 @@ class ReclamationC {
                 'utilisateur_id' => $reclamation->getUtilisateurId(),
                 'type' => $reclamation->getType(),
                 'sujet' => $reclamation->getSujet(),
-                'description' => $reclamation->getDescription()
+                'description' => $reclamation->getDescription(),
+                'fichier' => $reclamation->getFichier()
             ]);
         } catch (Exception $e) {
             echo 'Error: ' . $e->getMessage();
@@ -96,8 +154,7 @@ class ReclamationC {
         try {
             $query = $db->prepare($sql);
             $query->execute();
-            // les plus récentes en premier
-            return $this->ajouterNoms(array_reverse($query->fetchAll()));
+            return $this->ajouterCouleurs($this->ajouterNoms(array_reverse($query->fetchAll())));
         } catch (Exception $e) {
             echo 'Error: ' . $e->getMessage();
             return [];
@@ -110,7 +167,7 @@ class ReclamationC {
         try {
             $query = $db->prepare($sql);
             $query->execute(['id' => $utilisateurId]);
-            return array_reverse($query->fetchAll());
+            return $this->ajouterCouleurs(array_reverse($query->fetchAll()));
         } catch (Exception $e) {
             echo 'Error: ' . $e->getMessage();
             return [];
@@ -129,14 +186,14 @@ class ReclamationC {
             return false;
         }
         if ($r) {
-            $liste = $this->ajouterNoms([$r]);
+            $liste = $this->ajouterCouleurs($this->ajouterNoms([$r]));
             $r = $liste[0];
         }
         return $r;
     }
 
     function updateReclamation($id, $reclamation) {
-        $sql = "UPDATE Reclamation SET type = :type, sujet = :sujet, description = :description WHERE id = :id";
+        $sql = "UPDATE Reclamation SET type = :type, sujet = :sujet, description = :description, fichier = :fichier WHERE id = :id";
         $db = config::getConnexion();
         try {
             $query = $db->prepare($sql);
@@ -144,6 +201,7 @@ class ReclamationC {
                 'type' => $reclamation->getType(),
                 'sujet' => $reclamation->getSujet(),
                 'description' => $reclamation->getDescription(),
+                'fichier' => $reclamation->getFichier(),
                 'id' => $id
             ]);
         } catch (Exception $e) {
@@ -166,6 +224,10 @@ class ReclamationC {
     }
 
     function deleteReclamation($id) {
+        $r = $this->getReclamation($id);
+        if ($r) {
+            $this->supprimerPdf($r['fichier']);
+        }
         $sql = "DELETE FROM Reclamation WHERE id = :id";
         $db = config::getConnexion();
         try {
@@ -175,8 +237,6 @@ class ReclamationC {
             echo 'Error: ' . $e->getMessage();
         }
     }
-
-    /* ---------- Filtre et statistiques (Back Office) ---------- */
 
     function filtrer($reclamations, $statut, $type) {
         $resultat = [];
@@ -195,7 +255,6 @@ class ReclamationC {
         return $resultat;
     }
 
-    // Nombre de réclamations par statut, ex: ['En attente' => 3, 'En cours' => 1, ...]
     function compterParStatut($reclamations) {
         $stats = [];
         foreach ($this->getStatuts() as $statut) {

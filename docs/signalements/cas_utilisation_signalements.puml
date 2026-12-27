@@ -1,0 +1,38 @@
+@startuml
+left to right direction
+actor Citoyen
+actor Administrateur
+rectangle "Système VilleConnect - Module Signalements urbains" {
+  usecase "Créer un signalement\n(photo, priorité, carte)" as U1
+  usecase "Modifier / Supprimer\n(si En attente)" as U1b
+  usecase "Choisir une catégorie\n(suggestion auto)" as U2
+  usecase "Consulter les signalements\n(filtres, tri, pagination, carte)" as U3
+  usecase "Soutenir un signalement\n(Moi aussi)" as U3b
+  usecase "Voir mes signalements\net notifications" as U4
+  usecase "Suivre le statut\net réponse municipale" as U5
+  usecase "Traiter un signalement\n(statut, historique, réponse)" as U6
+  usecase "Consulter statistiques\net carte (Chart.js / Leaflet)" as U6b
+  usecase "Exporter en CSV / PDF" as U6c
+  usecase "Supprimer un signalement" as U7
+  usecase "Gérer les catégories\n(ajouter, modifier, supprimer)" as U8
+  usecase "Se connecter\n(module Utilisateurs)" as U0
+}
+Citoyen --> U1
+Citoyen --> U1b
+Citoyen --> U3
+Citoyen --> U3b
+Citoyen --> U4
+Citoyen --> U5
+Administrateur --> U3
+Administrateur --> U6
+Administrateur --> U6b
+Administrateur --> U6c
+Administrateur --> U7
+Administrateur --> U8
+Administrateur --> U0
+U1 .> U2 : <<include>>
+U1 .> U0 : <<include>>
+U1b .> U0 : <<include>>
+U3b .> U0 : <<include>>
+U4 .> U0 : <<include>>
+@enduml

@@ -1,7 +1,7 @@
 <?php foreach ($erreurs as $erreur) { ?>
     <div class="alert alert-danger"><?= htmlspecialchars($erreur) ?></div>
 <?php } ?>
-<form method="POST" novalidate onsubmit="return validerEvenement(<?= $verifierDate ?>);" class="p-4 bg-white rounded shadow-sm">
+<form method="POST" enctype="multipart/form-data" novalidate onsubmit="return validerEvenement(<?= $verifierDate ?>);" class="p-4 bg-white rounded shadow-sm">
     <div class="mb-3">
         <label>Titre</label>
         <input type="text" id="titre" name="titre" class="form-control" value="<?= htmlspecialchars($titre) ?>">
@@ -39,7 +39,15 @@
         <input type="text" id="prix" name="prix" class="form-control" value="<?= htmlspecialchars($prix) ?>">
         <span class="text-danger" id="erreur_prix"></span>
     </div>
+    <div class="mb-3">
+        <label for="image">Photo de l'événement (jpg, png ou webp, 2 Mo maximum)</label>
+        <?php if (!empty($imageActuelle)) { ?>
+            <div class="mb-2"><img src="../../uploads/evenements/<?= rawurlencode($imageActuelle) ?>" style="height: 90px; border-radius: 10px;" alt="Photo actuelle"></div>
+        <?php } ?>
+        <input type="file" id="image" name="image" class="form-control" accept="image/jpeg,image/png,image/webp">
+        <small class="text-muted">Sans photo, une illustration est choisie d'après le titre.</small>
+    </div>
     <button type="submit" name="enregistrer" class="btn btn-success">Enregistrer</button>
     <a href="admin_events.php" class="btn btn-secondary">Annuler</a>
 </form>
-<script src="../assets/js/validation-events.js"></script>
+<script src="../../assets/js/validation-events.js"></script>

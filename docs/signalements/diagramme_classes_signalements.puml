@@ -1,0 +1,76 @@
+@startuml
+skinparam classAttributeIconSize 0
+package "Module Signalements urbains" {
+  class Signalement {
+    + id : int
+    + titre : string
+    + description : text
+    + adresse : string
+    + latitude : decimal
+    + longitude : decimal
+    + priorite : enum
+    + photo : string
+    + reponse_admin : text
+    + date_reponse : datetime
+    + categorie_id : int
+    + statut_id : int
+    + utilisateur_id : int
+    + date_signalement : datetime
+    + date_resolution : datetime
+    + creer()
+    + modifier()
+    + supprimer()
+    + consulter()
+    + changerStatut()
+  }
+  class CategorieSignalement {
+    + id : int
+    + nom : string
+    + ajouter()
+    + modifier()
+    + supprimer()
+  }
+  class Statut {
+    + id : int
+    + nom : string
+  }
+  class HistoriqueStatut {
+    + id : int
+    + signalement_id : int
+    + ancien_statut_id : int
+    + nouveau_statut_id : int
+    + modifie_par : int
+    + commentaire : string
+    + date_changement : datetime
+  }
+  class Soutien {
+    + id : int
+    + signalement_id : int
+    + utilisateur_id : int
+    + date_soutien : datetime
+  }
+  class NotificationSignalement {
+    + id : int
+    + utilisateur_id : int
+    + signalement_id : int
+    + message : string
+    + est_lu : bool
+    + date_creation : datetime
+  }
+}
+class Utilisateur <<module Utilisateurs>> {
+  + id : int
+  + nom : string
+  + prenom : string
+}
+Signalement "*" --> "1" CategorieSignalement : categorie_id
+Signalement "*" --> "1" Statut : statut_id
+Signalement "*" ..> "0..1" Utilisateur : utilisateur_id
+HistoriqueStatut "*" --> "1" Signalement : signalement_id
+HistoriqueStatut "*" --> "0..1" Statut : ancien_statut_id
+HistoriqueStatut "*" --> "1" Statut : nouveau_statut_id
+Soutien "*" --> "1" Signalement : signalement_id
+Soutien "*" ..> "1" Utilisateur : utilisateur_id
+NotificationSignalement "*" --> "1" Signalement : signalement_id
+NotificationSignalement "*" ..> "1" Utilisateur : utilisateur_id
+@enduml

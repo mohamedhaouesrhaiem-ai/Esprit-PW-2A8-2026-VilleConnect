@@ -1,0 +1,59 @@
+/* Arrière-plan animé du module Trajets (covoiturage) */
+.trajet-bg {
+    position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+    background: linear-gradient(180deg, #cfe9fb 0%, #eaf6ff 55%, #f7fbff 100%);
+}
+.tb-sun {
+    position: absolute; top: 9%; right: 9%; width: 90px; height: 90px; border-radius: 50%;
+    background: radial-gradient(circle, #fff6c2 0%, #ffe27a 60%, rgba(255,226,122,0) 72%);
+    animation: tb-pulse 6s ease-in-out infinite;
+}
+.tb-cloud {
+    position: absolute; height: 34px; border-radius: 40px; background: rgba(255,255,255,.9);
+    animation: tb-drift linear infinite;
+}
+.tb-cloud::before, .tb-cloud::after { content: ""; position: absolute; background: inherit; border-radius: 50%; }
+.tb-cloud::before { width: 46px; height: 46px; top: -20px; left: 18px; }
+.tb-cloud::after  { width: 34px; height: 34px; top: -12px; left: 58px; }
+.tb-cloud1 { top: 12%; width: 110px; animation-duration: 70s; animation-delay: -10s; }
+.tb-cloud2 { top: 26%; width: 140px; animation-duration: 95s; animation-delay: -55s; opacity: .8; }
+.tb-cloud3 { top: 6%;  width: 90px;  animation-duration: 60s; animation-delay: -35s; opacity: .7; }
+
+.tb-city { position: absolute; left: 0; bottom: 118px; width: 100%; height: 22vh; min-height: 120px; }
+
+.tb-road { position: absolute; left: 0; bottom: 0; width: 100%; height: 120px; background: #3a4350; border-top: 6px solid #8a94a3; }
+.tb-lane {
+    position: absolute; left: 0; top: 56px; width: 100%; height: 6px;
+    background: repeating-linear-gradient(90deg, #fff 0 46px, transparent 46px 92px);
+    animation: tb-lane 1.2s linear infinite;
+}
+.tb-car { position: absolute; width: 130px; height: auto; }
+.tb-car1 { bottom: 52px; left: -160px; animation: tb-right 16s linear infinite; }
+.tb-car2 { bottom: 52px; left: -160px; animation: tb-right 22s linear infinite; animation-delay: -9s; width: 115px; }
+.tb-car3 { bottom: 8px;  right: -160px; transform: scaleX(-1); animation: tb-left 19s linear infinite; animation-delay: -4s; }
+.tb-car4 { bottom: 8px;  right: -160px; transform: scaleX(-1); animation: tb-left 26s linear infinite; animation-delay: -15s; width: 115px; }
+.tb-car1 { animation: tb-right 16s linear infinite, tb-bounce .5s ease-in-out infinite alternate; }
+.tb-car2 { animation: tb-right 22s linear -9s infinite, tb-bounce .6s ease-in-out infinite alternate; }
+.tb-car3 { animation: tb-left 19s linear -4s infinite, tb-bounce .55s ease-in-out infinite alternate; }
+.tb-car4 { animation: tb-left 26s linear -15s infinite, tb-bounce .5s ease-in-out infinite alternate; }
+.tb-wheel { animation: tb-spin .5s linear infinite; }
+
+@keyframes tb-right  { from { left: -160px; } to { left: 105%; } }
+@keyframes tb-left   { from { right: -160px; } to { right: 105%; } }
+@keyframes tb-lane   { from { background-position: 0 0; } to { background-position: -92px 0; } }
+@keyframes tb-spin   { to { transform: rotate(360deg); } }
+@keyframes tb-bounce { from { margin-bottom: 0; } to { margin-bottom: 2px; } }
+@keyframes tb-drift  { from { left: -200px; } to { left: 105%; } }
+@keyframes tb-pulse  { 50% { transform: scale(1.12); } }
+
+/* Lisibilité : le contenu de la page repose sur un panneau clair semi-transparent */
+body:has(.trajet-bg) > .container.py-5 {
+    background: rgba(255,255,255,.88); border-radius: 14px; box-shadow: 0 6px 24px rgba(11,60,93,.12);
+    margin-top: 1rem; margin-bottom: 8rem; padding-left: 1.5rem; padding-right: 1.5rem;
+}
+
+@media (max-width: 576px) { .tb-car { width: 90px !important; } .tb-sun { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+    .trajet-bg *, .tb-cloud, .tb-sun { animation: none !important; }
+    .tb-car1 { left: 12%; } .tb-car2 { left: 55%; } .tb-car3 { right: 15%; } .tb-car4 { right: 60%; }
+}

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="620" viewBox="0 0 1000 620" font-family="Arial, sans-serif">
+  <rect width="1000" height="620" fill="#FFFFFF"/>
+  <text x="500" y="36" text-anchor="middle" font-size="22" font-weight="700" fill="#0B3C5D">Cas d'utilisation - Module Utilisateurs et authentification</text>
+
+  <rect x="230" y="60" width="540" height="520" rx="14" fill="#F5F7FA" stroke="#0B3C5D" stroke-width="2"/>
+  <text x="500" y="88" text-anchor="middle" font-size="16" font-weight="700" fill="#0B3C5D">Système VilleConnect</text>
+
+  <g fill="#FFFFFF" stroke="#2ECC71" stroke-width="2">
+    <ellipse cx="400" cy="150" rx="105" ry="30"/>
+    <ellipse cx="400" cy="235" rx="105" ry="30"/>
+    <ellipse cx="400" cy="320" rx="105" ry="30"/>
+    <ellipse cx="400" cy="405" rx="105" ry="30"/>
+  </g>
+  <g fill="#FFFFFF" stroke="#F39C12" stroke-width="2">
+    <ellipse cx="620" cy="320" rx="105" ry="30"/>
+    <ellipse cx="620" cy="405" rx="105" ry="30"/>
+    <ellipse cx="620" cy="490" rx="105" ry="30"/>
+  </g>
+  <g font-size="14" text-anchor="middle" fill="#2C3E50">
+    <text x="400" y="155">S'inscrire</text>
+    <text x="400" y="240">Se connecter</text>
+    <text x="400" y="325">Se déconnecter</text>
+    <text x="400" y="410">Gérer son profil</text>
+    <text x="620" y="325">Gérer les utilisateurs</text>
+    <text x="620" y="410">Attribuer un rôle</text>
+    <text x="620" y="495">Bloquer un compte</text>
+  </g>
+
+  <g stroke="#0B3C5D" stroke-width="2" fill="none">
+    <circle cx="110" cy="250" r="16"/>
+    <line x1="110" y1="266" x2="110" y2="320"/>
+    <line x1="70" y1="285" x2="150" y2="285"/>
+    <line x1="110" y1="320" x2="75" y2="365"/>
+    <line x1="110" y1="320" x2="145" y2="365"/>
+  </g>
+  <text x="110" y="395" text-anchor="middle" font-size="15" font-weight="700" fill="#0B3C5D">Utilisateur</text>
+
+  <g stroke="#0B3C5D" stroke-width="2" fill="none">
+    <circle cx="890" cy="250" r="16"/>
+    <line x1="890" y1="266" x2="890" y2="320"/>
+    <line x1="850" y1="285" x2="930" y2="285"/>
+    <line x1="890" y1="320" x2="855" y2="365"/>
+    <line x1="890" y1="320" x2="925" y2="365"/>
+  </g>
+  <text x="890" y="395" text-anchor="middle" font-size="15" font-weight="700" fill="#0B3C5D">Administrateur</text>
+
+  <g stroke="#2C3E50" stroke-width="1.5">
+    <line x1="150" y1="285" x2="296" y2="158"/>
+    <line x1="150" y1="285" x2="296" y2="235"/>
+    <line x1="150" y1="285" x2="296" y2="318"/>
+    <line x1="150" y1="285" x2="296" y2="400"/>
+    <line x1="850" y1="285" x2="726" y2="318"/>
+    <line x1="850" y1="285" x2="722" y2="395"/>
+    <line x1="850" y1="285" x2="712" y2="470"/>
+  </g>
+
+  <path d="M 890 420 L 890 540 L 110 540 L 110 430" stroke="#0B3C5D" stroke-width="2" fill="none" stroke-dasharray="6 4"/>
+  <polygon points="110,415 102,435 118,435" fill="#FFFFFF" stroke="#0B3C5D" stroke-width="2"/>
+  <text x="500" y="535" text-anchor="middle" font-size="12" fill="#2C3E50">hérite (l'administrateur est aussi un utilisateur)</text>
+
+  <text x="500" y="600" text-anchor="middle" font-size="12" fill="#2C3E50">Vert : actions de l'utilisateur - Orange : actions réservées à l'administrateur</text>
+</svg>

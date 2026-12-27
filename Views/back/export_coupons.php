@@ -1,7 +1,7 @@
 <?php
 // Export CSV (séparateur ";", lisible directement par Excel) pour l'impression des coupons.
-require_once __DIR__ . '/admin_guard.php';
-require_once __DIR__ . '/../../Controllers/CouponC.php';
+require_once __DIR__ . '/../../includes/back/admin_guard.php';
+require_once __DIR__ . '/../../controllers/CouponC.php';
 $controller = new CouponC();
 
 $statut = $_GET['statut'] ?? '';

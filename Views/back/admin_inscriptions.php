@@ -1,7 +1,7 @@
 <?php
-require_once __DIR__ . '/admin_guard.php';
-require_once __DIR__ . '/../../Controllers/EvenementC.php';
-require_once __DIR__ . '/../../Controllers/InscriptionC.php';
+require_once __DIR__ . '/../../includes/back/admin_guard.php';
+require_once __DIR__ . '/../../controllers/EvenementC.php';
+require_once __DIR__ . '/../../controllers/InscriptionC.php';
 
 if (!isset($_GET['id'])) {
     header('Location: admin_events.php');
@@ -32,20 +32,27 @@ ob_start();
     <h2>Inscrits : <?= htmlspecialchars($evenement['titre']) ?></h2>
     <a href="admin_events.php" class="btn btn-secondary">Retour</a>
 </div>
-<p><?= count($inscrits) ?> inscrit(s) sur <?= $evenement['capacite'] ?> places - Prix : <?= $ec->afficherPrix($evenement['prix']) ?></p>
+<p><?= $evenement['nb_inscrits'] ?> confirmé(s) sur <?= $evenement['capacite'] ?> places, <?= $evenement['nb_attente'] ?> en attente - Prix : <?= $ec->afficherPrix($evenement['prix']) ?></p>
 
 <table class="table table-bordered bg-white">
     <thead class="table-dark">
-        <tr><th>Nom</th><th>Email</th><th>Date d'inscription</th><th>Action</th></tr>
+        <tr><th>Nom</th><th>Email</th><th>Statut</th><th>Date d'inscription</th><th>Action</th></tr>
     </thead>
     <tbody>
         <?php if (empty($inscrits)) { ?>
-            <tr><td colspan="4" class="text-center">Aucun inscrit.</td></tr>
+            <tr><td colspan="5" class="text-center">Aucun inscrit.</td></tr>
         <?php } ?>
         <?php foreach ($inscrits as $i) { ?>
         <tr>
             <td><?= htmlspecialchars($i['nom_participant']) ?></td>
             <td><?= htmlspecialchars($i['email_participant']) ?></td>
+            <td>
+                <?php if ($i['statut'] == 'confirme') { ?>
+                    <span class="badge bg-success">Confirmée</span>
+                <?php } else { ?>
+                    <span class="badge bg-warning">En attente</span>
+                <?php } ?>
+            </td>
             <td><?= $i['date_inscription'] ?></td>
             <td>
                 <form method="POST" style="display:inline;">

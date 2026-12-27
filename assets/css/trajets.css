@@ -1,0 +1,68 @@
+/* Module Trajets : étoiles, carte d'embarquement, scan, bilan */
+:root { --tr-etoile: #f5b301; --tr-vide: rgba(180, 207, 223, .35); }
+html.jour { --tr-vide: rgba(11, 60, 93, .2); }
+
+/* Cloche */
+.notif > summary { list-style: none; cursor: pointer; }
+.notif > summary::-webkit-details-marker { display: none; }
+
+/* Étoiles : --note va de 0 à 5, avec les demi-étoiles */
+.tr-etoiles { display: inline-block; font-size: 1.1rem; line-height: 1; letter-spacing: 2px; white-space: nowrap; vertical-align: -1px; }
+.tr-etoiles::before { content: "★★★★★"; color: transparent; background: linear-gradient(90deg, var(--tr-etoile) calc(var(--note) * 20%), var(--tr-vide) calc(var(--note) * 20%));
+    -webkit-background-clip: text; background-clip: text; text-shadow: none; }
+.tr-choix > div { display: inline-flex; flex-direction: row-reverse; }
+.tr-choix input { position: absolute; opacity: 0; width: 1px; }
+.tr-choix label { font-size: 2.6rem; line-height: 1; padding: 0 4px; cursor: pointer; color: var(--tr-vide) !important; transition: color .15s, transform .15s; }
+.tr-choix input:checked ~ label, .tr-choix label:hover, .tr-choix label:hover ~ label { color: var(--tr-etoile) !important; }
+.tr-choix label:hover { transform: scale(1.12); }
+.tr-choix input:focus-visible + label { outline: 3px solid #2ECC71; border-radius: 8px; }
+.tr-erreur { color: var(--rouge, #ff8f86); margin: 8px 0 0; }
+html.jour .tr-erreur { color: #b3261e; }
+
+/* Bilan du conducteur et estimation */
+.tr-bilan { display: grid; grid-template-columns: repeat(4, 1fr); }
+.tr-bilan > div { padding: 20px; display: grid; gap: 4px; justify-items: center; text-align: center; }
+.tr-bilan > div + div { border-left: 1px solid var(--ligne, #ddd); }
+.tr-bilan i { font-size: 1.4rem; color: #2ECC71; }
+.tr-bilan strong { font-size: 1.15rem; }
+.tr-estimation { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; padding: 18px; border: 1px solid #2ECC71; border-radius: 14px; }
+.tr-estimation[hidden] { display: none; }
+.tr-estimation p { margin: 0; }
+.tr-estimation small, .tr-infos small { display: block; }
+.tr-estimation button { grid-column: 1 / -1; }
+.tr-liste { overflow: hidden; }
+.tr-liste .notif-item { padding: 14px 18px; }
+
+/* Carte d'embarquement */
+.tr-infos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 24px; margin-top: 22px; }
+.tr-infos p { margin: 0; }
+.tr-carte .souche { align-items: center; justify-content: center !important; gap: 12px; position: relative; }
+.tr-qr { width: 162px; background: #fff; border-radius: 12px; overflow: hidden; }
+.tr-qr svg { display: block; width: 100%; height: auto; }
+.tr-code { font-size: 1.5rem; letter-spacing: 4px; }
+.tr-bord { display: none; }
+.tr-carte[data-valide="1"] .tr-qr { opacity: .25; }
+.tr-carte[data-valide="1"] .tr-bord { display: block; background: #0B3C5D; color: #fff !important; padding: 8px 18px; border-radius: 99px; font-weight: 700; animation: tr-tampon .45s cubic-bezier(.2, 1.6, .4, 1); }
+.tr-carte[data-valide="1"] .tr-bord * { color: #fff !important; }
+@keyframes tr-tampon { from { transform: scale(2.4); opacity: 0; } }
+
+/* Embarquement côté conducteur */
+.tr-embarquement { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: center; }
+.tr-jauge { height: 12px; border-radius: 99px; background: var(--tr-vide); overflow: hidden; }
+.tr-jauge i { display: block; height: 100%; background: #2ECC71; border-radius: 99px; }
+.tr-saisie { text-transform: uppercase; letter-spacing: 4px; font-weight: 700; }
+.tr-scan { display: grid; gap: 10px; justify-items: center; text-align: center; }
+.tr-scan video { width: 100%; max-width: 320px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; border: 3px solid #2ECC71; }
+
+@media (max-width: 767px) {
+    .tr-bilan { grid-template-columns: 1fr 1fr; }
+    .tr-bilan > div + div { border-left: 0; }
+    .tr-embarquement { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .tr-carte .tr-bord { animation: none !important; } }
+@media print {
+    .vc-fond, .vc-outils, nav, footer, .footer, .tr-sans-impression, .back-to-top { display: none !important; }
+    .vc-billet { box-shadow: none !important; border: 1px solid #0B3C5D; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+html.vc a.tr-lien { color: var(--vert-clair) !important; }
+html.vc.jour a.tr-lien { color: #0B3C5D !important; }

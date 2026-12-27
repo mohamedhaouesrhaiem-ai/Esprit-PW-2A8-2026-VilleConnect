@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="640" viewBox="0 0 1100 640" font-family="Arial, sans-serif">
+  <rect width="1100" height="640" fill="#FFFFFF"/>
+  <text x="550" y="40" text-anchor="middle" font-size="22" font-weight="700" fill="#0B3C5D">Diagramme de classes - Module Utilisateurs et authentification</text>
+
+  <g>
+    <rect x="40" y="150" width="240" height="190" fill="#F5F7FA" stroke="#0B3C5D" stroke-width="2"/>
+    <rect x="40" y="150" width="240" height="36" fill="#0B3C5D"/>
+    <text x="160" y="175" text-anchor="middle" font-size="18" font-weight="700" fill="#FFFFFF">Role</text>
+    <text x="55" y="212" font-size="14" fill="#2C3E50">- id : int (PK)</text>
+    <text x="55" y="234" font-size="14" fill="#2C3E50">- nom : string</text>
+    <line x1="40" y1="250" x2="280" y2="250" stroke="#0B3C5D"/>
+    <text x="55" y="276" font-size="14" fill="#2C3E50">+ all() : Role[]</text>
+    <text x="55" y="298" font-size="14" fill="#2C3E50">+ find(id) : Role</text>
+    <text x="55" y="320" font-size="14" fill="#2C3E50">+ findByName(nom) : Role</text>
+  </g>
+
+  <g>
+    <rect x="410" y="80" width="290" height="440" fill="#F5F7FA" stroke="#0B3C5D" stroke-width="2"/>
+    <rect x="410" y="80" width="290" height="36" fill="#0B3C5D"/>
+    <text x="555" y="105" text-anchor="middle" font-size="18" font-weight="700" fill="#FFFFFF">Utilisateur</text>
+    <text x="425" y="142" font-size="14" fill="#2C3E50">- id : int (PK)</text>
+    <text x="425" y="164" font-size="14" fill="#2C3E50">- nom : string</text>
+    <text x="425" y="186" font-size="14" fill="#2C3E50">- prenom : string</text>
+    <text x="425" y="208" font-size="14" fill="#2C3E50">- email : string (unique)</text>
+    <text x="425" y="230" font-size="14" fill="#2C3E50">- mot_de_passe : string (hash)</text>
+    <text x="425" y="252" font-size="14" fill="#2C3E50">- role_id : int (FK)</text>
+    <text x="425" y="274" font-size="14" fill="#2C3E50">- statut : actif | bloque</text>
+    <text x="425" y="296" font-size="14" fill="#2C3E50">- date_creation : datetime</text>
+    <line x1="410" y1="312" x2="700" y2="312" stroke="#0B3C5D"/>
+    <text x="425" y="338" font-size="14" fill="#2C3E50">+ sinscrire() : int</text>
+    <text x="425" y="360" font-size="14" fill="#2C3E50">+ seConnecter(email, mdp) : bool</text>
+    <text x="425" y="382" font-size="14" fill="#2C3E50">+ seDeconnecter() : void</text>
+    <text x="425" y="404" font-size="14" fill="#2C3E50">+ modifierInfos(nom, prenom) : void</text>
+    <text x="425" y="426" font-size="14" fill="#2C3E50">+ changerMotDePasse(mdp) : void</text>
+    <text x="425" y="448" font-size="14" fill="#2C3E50">+ attribuerRole(roleId) : void</text>
+    <text x="425" y="470" font-size="14" fill="#2C3E50">+ bloquer() / debloquer() : void</text>
+    <text x="425" y="492" font-size="14" fill="#2C3E50">+ supprimer() : void</text>
+  </g>
+
+  <g>
+    <rect x="830" y="150" width="240" height="220" fill="#F5F7FA" stroke="#0B3C5D" stroke-width="2"/>
+    <rect x="830" y="150" width="240" height="36" fill="#0B3C5D"/>
+    <text x="950" y="175" text-anchor="middle" font-size="18" font-weight="700" fill="#FFFFFF">Profil</text>
+    <text x="845" y="212" font-size="14" fill="#2C3E50">- id : int (PK)</text>
+    <text x="845" y="234" font-size="14" fill="#2C3E50">- user_id : int (FK, unique)</text>
+    <text x="845" y="256" font-size="14" fill="#2C3E50">- telephone : string</text>
+    <text x="845" y="278" font-size="14" fill="#2C3E50">- adresse : string</text>
+    <text x="845" y="300" font-size="14" fill="#2C3E50">- photo : string</text>
+    <text x="845" y="322" font-size="14" fill="#2C3E50">- bio : text</text>
+    <line x1="830" y1="338" x2="1070" y2="338" stroke="#0B3C5D"/>
+    <text x="845" y="360" font-size="14" fill="#2C3E50">+ modifierProfil() : void</text>
+  </g>
+
+  <line x1="280" y1="245" x2="410" y2="245" stroke="#0B3C5D" stroke-width="2"/>
+  <text x="290" y="237" font-size="15" font-weight="700" fill="#F39C12">1</text>
+  <text x="385" y="237" font-size="15" font-weight="700" fill="#F39C12">*</text>
+  <text x="345" y="268" text-anchor="middle" font-size="13" fill="#2C3E50">possède</text>
+  <text x="345" y="284" text-anchor="middle" font-size="12" fill="#2C3E50">role_id</text>
+
+  <line x1="700" y1="260" x2="830" y2="260" stroke="#0B3C5D" stroke-width="2"/>
+  <text x="710" y="252" font-size="15" font-weight="700" fill="#F39C12">1</text>
+  <text x="810" y="252" font-size="15" font-weight="700" fill="#F39C12">1</text>
+  <text x="765" y="283" text-anchor="middle" font-size="13" fill="#2C3E50">a</text>
+  <text x="765" y="299" text-anchor="middle" font-size="12" fill="#2C3E50">user_id</text>
+
+  <rect x="40" y="560" width="1030" height="56" fill="#F5F7FA" stroke="#2ECC71" stroke-width="1.5"/>
+  <text x="55" y="582" font-size="13" fill="#2C3E50">Un rôle (Administrateur, Commerçant, Citoyen) est attribué à plusieurs utilisateurs, mais chaque utilisateur a un seul rôle.</text>
+  <text x="55" y="602" font-size="13" fill="#2C3E50">Chaque utilisateur a un seul profil, supprimé en même temps que lui (ON DELETE CASCADE).</text>
+</svg>

@@ -1,0 +1,564 @@
+/* ==========================================================================
+   Module Signalements - Charte Graphique VilleConnect (Smart City / ODD 11)
+   Bleu #0B3C5D | Vert #2ECC71 | Orange #F39C12 | Gris clair #F5F7FA | Gris foncé #2C3E50
+   Polices : Montserrat (titres/boutons) - Open Sans (texte)
+   ========================================================================== */
+
+:root {
+    --vc-blue: #0B3C5D;
+    --vc-blue-mid: #145a86;
+    --vc-blue-dark: #07283f;
+    --vc-green: #2ECC71;
+    --vc-green-dark: #25a25a;
+    --vc-orange: #F39C12;
+    --vc-red: #e74c3c;
+    --vc-bg: #F5F7FA;
+    --vc-text: #2C3E50;
+    --vc-muted: #6c7a89;
+    --vc-border: #e3ebf2;
+}
+
+/* ---------- Hero Smart City (Front Office) ---------- */
+.sig-hero {
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 85% 20%, rgba(46, 204, 113, 0.22), transparent 42%),
+        radial-gradient(circle at 12% 80%, rgba(243, 156, 18, 0.14), transparent 38%),
+        linear-gradient(135deg, #07283f 0%, #0B3C5D 55%, #145a86 100%);
+    color: #fff;
+    padding: 56px 0 48px;
+}
+.sig-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    background-size: 36px 36px;
+    pointer-events: none;
+}
+.sig-hero .container { position: relative; z-index: 1; }
+.sig-hero-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(6px);
+    border-radius: 999px;
+    padding: 6px 16px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    color: #e9f6ff;
+}
+.sig-hero-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--vc-green);
+    box-shadow: 0 0 0 4px rgba(46, 204, 113, 0.28);
+}
+.sig-hero h1 {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -0.5px;
+}
+.sig-hero-sub {
+    font-family: 'Open Sans', sans-serif;
+    color: #d6e6f2;
+    font-size: 1.05rem;
+    max-width: 620px;
+}
+.sig-hero-cta .btn {
+    border-radius: 999px;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 600;
+    padding: 10px 22px;
+}
+.sig-btn-emerald {
+    background: var(--vc-green);
+    border-color: var(--vc-green);
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(46, 204, 113, 0.3);
+}
+.sig-btn-emerald:hover {
+    background: var(--vc-green-dark);
+    border-color: var(--vc-green-dark);
+    color: #fff;
+    transform: translateY(-1px);
+}
+.sig-hero-kpi {
+    background: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(8px);
+    border-radius: 16px;
+    padding: 14px 16px;
+    transition: transform .2s ease, background .2s ease;
+}
+.sig-hero-kpi:hover {
+    transform: translateY(-2px);
+    background: rgba(255, 255, 255, 0.15);
+}
+.sig-hero-kpi-val {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
+    font-size: 1.55rem;
+    line-height: 1.1;
+    color: #fff;
+}
+.sig-hero-kpi-lbl {
+    font-size: 0.78rem;
+    color: #cfe3f1;
+    margin-top: 3px;
+}
+
+/* ---------- Page Base (Front Office) ---------- */
+.sig-page {
+    background: var(--vc-bg);
+    font-family: 'Open Sans', sans-serif;
+    color: var(--vc-text);
+}
+.sig-page h1, .sig-page h2, .sig-page h3, .sig-page h4, .sig-page h5, .sig-page h6,
+.sig-page .btn, .sig-page .nav-link {
+    font-family: 'Montserrat', sans-serif;
+}
+.sig-page label, .sig-page p, .sig-page input, .sig-page select, .sig-page textarea {
+    font-family: 'Open Sans', sans-serif;
+}
+.sig-page .btn { border-radius: 999px; transition: all .18s ease; }
+.sig-page .btn-primary {
+    background: var(--vc-blue);
+    border-color: var(--vc-blue);
+    color: #fff;
+}
+.sig-page .btn-primary:hover {
+    background: var(--vc-blue-dark);
+    border-color: var(--vc-blue-dark);
+}
+.sig-page .btn-outline-primary { color: var(--vc-blue); border-color: var(--vc-blue); }
+.sig-page .btn-outline-primary:hover { background: var(--vc-blue); color: #fff; }
+.sig-page .form-control, .sig-page .form-select {
+    border-radius: 12px;
+    border-color: #d6e1eb;
+    padding: 0.62rem 0.9rem;
+}
+.sig-page .form-control:focus, .sig-page .form-select:focus {
+    border-color: var(--vc-blue-mid);
+    box-shadow: 0 0 0 0.2rem rgba(11, 60, 93, 0.12);
+}
+
+/* ---------- Toolbar Citoyen & Notifications ---------- */
+.sig-toolbar {
+    background: #fff;
+    border: 1px solid var(--vc-border);
+    border-radius: 16px;
+    padding: 12px 18px;
+    box-shadow: 0 4px 16px rgba(11, 60, 93, 0.05);
+}
+.sig-quota-bar {
+    width: 110px;
+    height: 7px;
+    background: #e9eff5;
+    border-radius: 999px;
+    overflow: hidden;
+}
+.sig-quota-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--vc-green), var(--vc-blue));
+    border-radius: 999px;
+}
+
+/* Cloche notifications */
+.sig-notif-btn { position: relative; border-radius: 999px; }
+.sig-notif-count {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    background: var(--vc-red);
+    color: #fff;
+    font-size: .68rem;
+    font-weight: 700;
+    border-radius: 50%;
+    min-width: 20px;
+    height: 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 5px;
+    box-shadow: 0 2px 6px rgba(231, 76, 60, 0.45);
+}
+.sig-notif-panel { max-height: 320px; overflow-y: auto; border-radius: 16px; border: 1px solid var(--vc-border); }
+
+/* ---------- Formulaire Signalement ---------- */
+.sig-card {
+    background: #fff;
+    border: 1px solid var(--vc-border);
+    border-radius: 18px;
+    box-shadow: 0 8px 24px rgba(11, 60, 93, 0.06);
+}
+.sig-form-card {
+    position: relative;
+    overflow: hidden;
+}
+.sig-form-card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 5px;
+    background: linear-gradient(90deg, var(--vc-blue), var(--vc-green));
+}
+.sig-form-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: rgba(11, 60, 93, 0.09);
+    color: var(--vc-blue);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+}
+.sig-section-title {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--vc-muted);
+    border-bottom: 1px solid #eef3f7;
+    padding-bottom: 6px;
+    margin: 14px 0 12px;
+}
+
+/* Sélecteur visuel de priorité */
+.sig-prio-pills {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+}
+.sig-prio-pill-btn {
+    border: 1.5px solid #dbe5ee;
+    background: #f9fbfd;
+    color: var(--vc-text);
+    border-radius: 12px;
+    padding: 7px 6px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.76rem;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+    transition: all .15s ease;
+}
+.sig-prio-pill-btn:hover { border-color: var(--vc-blue); }
+.sig-prio-pill-btn.active[data-val="Faible"] { background: #e9eff5; border-color: #6c7a89; color: #2C3E50; }
+.sig-prio-pill-btn.active[data-val="Normale"] { background: #0B3C5D; border-color: #0B3C5D; color: #fff; }
+.sig-prio-pill-btn.active[data-val="Urgente"] { background: #e74c3c; border-color: #e74c3c; color: #fff; }
+
+/* Zone d'upload photo moderne */
+.sig-upload-zone {
+    border: 2px dashed #c8d8e6;
+    background: #f8fbfe;
+    border-radius: 14px;
+    padding: 12px;
+    transition: border-color .2s ease, background .2s ease;
+}
+.sig-upload-zone:hover { border-color: var(--vc-blue); background: #f1f7fc; }
+
+/* Suggestion automatique de catégorie */
+.sig-suggest-box {
+    display: none;
+    background: linear-gradient(90deg, #eef7fc, #f1fbf5);
+    border: 1px solid #b8d8eb;
+    border-radius: 12px;
+    padding: 8px 12px;
+    font-size: .84rem;
+    margin-top: 6px;
+}
+
+/* ---------- Onglets & Filtres ---------- */
+.sig-page .nav-pills.sig-tabs {
+    background: #fff;
+    padding: 5px;
+    border-radius: 999px;
+    border: 1px solid var(--vc-border);
+    display: inline-flex;
+}
+.sig-page .nav-pills.sig-tabs .nav-link {
+    color: var(--vc-blue);
+    border-radius: 999px;
+    padding: 7px 18px;
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+.sig-page .nav-pills.sig-tabs .nav-link.active {
+    background: var(--vc-blue);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(11, 60, 93, 0.22);
+}
+
+.sig-filter-box {
+    background: #fff;
+    border: 1px solid var(--vc-border);
+    border-radius: 16px;
+    padding: 14px 16px;
+    box-shadow: 0 4px 14px rgba(11, 60, 93, 0.04);
+}
+
+/* ---------- Cartes Signalements (Feed citoyen) ---------- */
+.sig-report-card {
+    background: #fff;
+    border: 1px solid var(--vc-border);
+    border-left: 5px solid var(--vc-muted);
+    border-radius: 16px;
+    box-shadow: 0 4px 16px rgba(11, 60, 93, 0.05);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+.sig-report-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 26px rgba(11, 60, 93, 0.10);
+}
+.sig-report-card.status-1 { border-left-color: #6c7a89; }
+.sig-report-card.status-2 { border-left-color: var(--vc-orange); }
+.sig-report-card.status-3 { border-left-color: var(--vc-green); }
+
+/* Badges statut, catégorie, priorité */
+.sig-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #fff;
+    border-radius: 999px;
+    padding: .34em .85em;
+    font-size: .74rem;
+    font-weight: 600;
+    font-family: 'Montserrat', sans-serif;
+}
+.sig-cat { background: var(--vc-blue); }
+.sig-st-1 { background: #6c7a89; }   /* En attente */
+.sig-st-2 { background: var(--vc-orange); }   /* En cours */
+.sig-st-3 { background: var(--vc-green); }   /* Résolu */
+
+.sig-prio-faible { background: #e9eff5; color: #2C3E50; }
+.sig-prio-normale { background: #145a86; color: #fff; }
+.sig-prio-urgente { background: var(--vc-red); color: #fff; }
+
+/* Photo & zoom */
+.sig-photo-wrap {
+    position: relative;
+    overflow: hidden;
+    border-radius: 12px;
+    border: 1px solid var(--vc-border);
+}
+.sig-photo-thumb {
+    width: 100%;
+    max-height: 230px;
+    object-fit: cover;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: transform .25s ease;
+}
+.sig-photo-wrap:hover .sig-photo-thumb { transform: scale(1.02); }
+
+/* Stepper Timeline connecté (Reçu -> En cours -> Résolu) */
+.sig-timeline {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 14px;
+    padding: 12px 14px;
+    background: #F5F7FA;
+    border-radius: 14px;
+}
+.sig-timeline::before {
+    content: "";
+    position: absolute;
+    top: 25px;
+    left: 18%;
+    right: 18%;
+    height: 3px;
+    background: #d7e0e8;
+    z-index: 0;
+}
+.sig-step {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    text-align: center;
+    font-size: .74rem;
+    font-family: 'Montserrat', sans-serif;
+    color: #8c9aa8;
+}
+.sig-step-dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #d7e0e8;
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .72rem;
+    margin-bottom: 4px;
+    border: 3px solid #F5F7FA;
+}
+.sig-step.done { color: var(--vc-blue); font-weight: 600; }
+.sig-step.done .sig-step-dot { background: var(--vc-green); }
+.sig-step.active { color: var(--vc-blue); font-weight: 700; }
+.sig-step.active .sig-step-dot {
+    background: var(--vc-orange);
+    box-shadow: 0 0 0 4px rgba(243, 156, 18, 0.24);
+}
+
+/* Réponse municipale */
+.sig-admin-reply {
+    background: linear-gradient(90deg, #effaf4, #f8fdfb);
+    border: 1px solid #bfead1;
+    border-left: 4px solid var(--vc-green);
+    border-radius: 12px;
+    padding: 11px 15px;
+    margin-top: 12px;
+    font-size: .9rem;
+}
+
+/* Bouton "Moi aussi" */
+.sig-soutien-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 999px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: .8rem;
+    font-weight: 600;
+    padding: 6px 15px;
+    border: 1.5px solid var(--vc-blue);
+    background: #fff;
+    color: var(--vc-blue);
+    transition: all .18s ease;
+}
+.sig-soutien-btn:hover {
+    background: var(--vc-blue);
+    color: #fff;
+}
+.sig-soutien-btn.active {
+    background: var(--vc-green);
+    border-color: var(--vc-green);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(46, 204, 113, 0.28);
+}
+
+/* Cartes Leaflet */
+.sig-map-picker { height: 220px; border-radius: 14px; border: 1px solid #d4e0ea; z-index: 1; }
+.sig-map-viewer { height: 360px; border-radius: 14px; border: 1px solid #d4e0ea; z-index: 1; }
+
+/* Pagination */
+.sig-page .pagination .page-link { color: var(--vc-blue); border-radius: 10px; margin: 0 3px; border-color: var(--vc-border); }
+.sig-page .pagination .page-item.active .page-link { background: var(--vc-blue); border-color: var(--vc-blue); color: #fff; }
+
+/* ==========================================================================
+   Back Office (.sig-admin)
+   ========================================================================== */
+.sig-admin { font-family: 'Open Sans', sans-serif; color: var(--vc-text); }
+.sig-admin h2, .sig-admin h4, .sig-admin h5, .sig-admin h6, .sig-admin .btn { font-family: 'Montserrat', sans-serif; }
+.sig-admin .btn { border-radius: 999px; transition: all .16s ease; }
+.sig-admin .btn-primary { background: var(--vc-blue); border-color: var(--vc-blue); color: #fff; }
+.sig-admin .btn-primary:hover { background: var(--vc-blue-dark); border-color: var(--vc-blue-dark); }
+.sig-admin .btn-outline-primary { color: var(--vc-blue); border-color: var(--vc-blue); }
+.sig-admin .btn-outline-primary:hover { background: var(--vc-blue); color: #fff; }
+.sig-admin .btn-success { background: var(--vc-green); border-color: var(--vc-green); color: #fff; }
+.sig-admin .btn-success:hover { background: var(--vc-green-dark); border-color: var(--vc-green-dark); }
+.sig-admin .card, .sig-admin .form-control, .sig-admin .form-select, .sig-admin .alert { border-radius: 14px; }
+
+.sig-admin-hero {
+    background: linear-gradient(135deg, #07283f, #0B3C5D 65%, #145a86);
+    color: #fff;
+    border-radius: 18px;
+    padding: 22px 24px;
+    box-shadow: 0 10px 26px rgba(11, 60, 93, 0.16);
+}
+.sig-admin-hero .btn-nav {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    font-size: 0.82rem;
+    padding: 6px 14px;
+}
+.sig-admin-hero .btn-nav:hover,
+.sig-admin-hero .btn-nav.active {
+    background: #fff;
+    color: var(--vc-blue);
+    border-color: #fff;
+    font-weight: 700;
+}
+
+.sig-admin .stat-card {
+    border: 1px solid var(--vc-border);
+    border-radius: 16px;
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+.sig-admin .stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 22px rgba(11, 60, 93, 0.09) !important;
+}
+.sig-admin .stat-number {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
+    color: var(--vc-blue);
+}
+.sig-kpi-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 1.1rem;
+}
+.sig-table-card {
+    background: #fff;
+    border: 1px solid var(--vc-border);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 6px 20px rgba(11, 60, 93, 0.06);
+}
+.sig-table-card table thead th {
+    background: #0B3C5D;
+    color: #fff;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    border-color: rgba(255, 255, 255, 0.12);
+    padding: 12px 10px;
+}
+.sig-table-card tbody tr:hover { background: #f8fbfe; }
+.sig-admin .sig-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: #fff;
+    border-radius: 999px;
+    padding: .34em .85em;
+    font-size: .74rem;
+    font-weight: 600;
+    font-family: 'Montserrat', sans-serif;
+}
+.sig-admin .sig-thumb-sm {
+    width: 56px;
+    height: 56px;
+    object-fit: cover;
+    border-radius: 10px;
+    cursor: pointer;
+    border: 1px solid #dee2e6;
+    transition: transform .15s ease;
+}
+.sig-admin .sig-thumb-sm:hover { transform: scale(1.06); }
+.sig-admin .pagination .page-link { color: var(--vc-blue); border-radius: 10px; margin: 0 2px; }
+.sig-admin .pagination .page-item.active .page-link { background: var(--vc-blue); border-color: var(--vc-blue); color: #fff; }

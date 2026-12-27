@@ -1,6 +1,6 @@
 <?php
-require_once __DIR__ . '/../config.php';
-require_once __DIR__ . '/../Models/Commerce.php';
+require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../models/Commerce.php';
 
 class CommerceC {
 
@@ -61,6 +61,7 @@ class CommerceC {
                 $commerce->getNom(), $commerce->getDescription(), $commerce->getAdresse(),
                 $commerce->getTelephone(), $commerce->getCategorieId()
             ]);
+            return (int) $db->lastInsertId();
         } catch (Exception $e) { die('Erreur ajout'); }
     }
 
@@ -73,6 +74,24 @@ class CommerceC {
                 $commerce->getTelephone(), $commerce->getCategorieId(), $id
             ]);
         } catch (Exception $e) { die('Erreur modification'); }
+    }
+
+    // Commerçants (rôle « Commerçant ») qu'on peut choisir comme propriétaires.
+    function getCommercants() {
+        return config::getConnexion()->query("SELECT u.id, u.prenom, u.nom, u.email FROM utilisateur u JOIN role r ON r.id = u.role_id WHERE r.nom = 'Commerçant' ORDER BY u.prenom")->fetchAll();
+    }
+
+    // Commerces d'un commerçant : il ne gère que les siens.
+    function getCommercesDe($utilisateur_id) {
+        $q = config::getConnexion()->prepare("SELECT * FROM Commerce WHERE proprietaire_id = ? ORDER BY nom");
+        $q->execute([$utilisateur_id]);
+        return $q->fetchAll();
+    }
+
+    function setProprietaire($commerce_id, $utilisateur_id) {
+        $ids = array_map('intval', array_column($this->getCommercants(), 'id'));
+        $proprietaire = in_array((int) $utilisateur_id, $ids, true) ? (int) $utilisateur_id : null;
+        config::getConnexion()->prepare("UPDATE Commerce SET proprietaire_id = ? WHERE id = ?")->execute([$proprietaire, $commerce_id]);
     }
 
     function deleteCommerce($id) {

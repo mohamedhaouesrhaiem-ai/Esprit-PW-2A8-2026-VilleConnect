@@ -1,0 +1,115 @@
+/* ==========================================================================
+   VilleConnect — Thème Global Back Office (Administration)
+   Charte graphique : Bleu #0B3C5D | Vert #2ECC71 | Orange #F39C12
+                      Gris clair #F5F7FA | Gris foncé #2C3E50
+   ========================================================================== */
+
+body {
+    background-color: #F5F7FA;
+    color: #2C3E50;
+    font-family: 'Open Sans', sans-serif;
+}
+
+h1, h2, h3, h4, h5, h6, .btn, .nav-link {
+    font-family: 'Montserrat', sans-serif;
+}
+
+/* Sidebar Admin */
+.vc-admin-sidebar {
+    width: 260px;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    background: linear-gradient(180deg, #07283f 0%, #0B3C5D 100%);
+    color: #fff;
+    overflow-y: auto;
+    z-index: 1030;
+    box-shadow: 4px 0 20px rgba(7, 40, 63, 0.14);
+}
+.vc-admin-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+.vc-admin-brand-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: #2ECC71;
+    color: #07283f;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    font-weight: 800;
+}
+.vc-admin-sidebar .nav-link {
+    color: rgba(255, 255, 255, 0.82);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all .16s ease;
+}
+.vc-admin-sidebar .nav-link:hover {
+    background: rgba(255, 255, 255, 0.10);
+    color: #fff;
+    transform: translateX(2px);
+}
+.vc-admin-sidebar .nav-link.active {
+    background: #fff;
+    color: #0B3C5D;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+}
+.vc-admin-sidebar .nav-link.active i {
+    color: #2ECC71;
+}
+
+.vc-admin-main {
+    margin-left: 260px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 26px;
+}
+.vc-admin-topbar {
+    background: #fff;
+    border: 1px solid #e3ebf2;
+    border-radius: 16px;
+    padding: 14px 20px;
+    box-shadow: 0 4px 14px rgba(11, 60, 93, 0.05);
+}
+
+/* Harmonisation composants de tous les modules Back Office */
+.vc-admin-main .btn { border-radius: 999px; font-weight: 600; }
+.vc-admin-main .btn-primary { background-color: #0B3C5D; border-color: #0B3C5D; }
+.vc-admin-main .btn-primary:hover { background-color: #07283f; border-color: #07283f; }
+.vc-admin-main .btn-outline-primary { color: #0B3C5D; border-color: #0B3C5D; }
+.vc-admin-main .btn-outline-primary:hover { background-color: #0B3C5D; color: #fff; }
+.vc-admin-main .btn-success { background-color: #2ECC71; border-color: #2ECC71; color: #fff; }
+.vc-admin-main .btn-success:hover { background-color: #25a25a; border-color: #25a25a; }
+.vc-admin-main .card { border-radius: 16px; border: 1px solid #e3ebf2; }
+.vc-admin-main .form-control, .vc-admin-main .form-select { border-radius: 12px; }
+.vc-admin-main .table { border-radius: 14px; overflow: hidden; }
+.vc-admin-main .table thead.table-dark th {
+    background-color: #0B3C5D !important;
+    border-color: rgba(255, 255, 255, 0.12);
+}
+
+@media (max-width: 991.98px) {
+    .vc-admin-sidebar {
+        position: static;
+        width: 100%;
+        height: auto;
+    }
+    .vc-admin-main {
+        margin-left: 0;
+        padding: 16px;
+    }
+}

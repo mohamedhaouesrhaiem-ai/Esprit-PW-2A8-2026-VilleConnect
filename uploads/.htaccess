@@ -1,0 +1,5 @@
+# Un fichier envoyé par un utilisateur ne doit jamais être exécuté.
+<FilesMatch "\.(php|phtml|phar)$">
+    Require all denied
+</FilesMatch>
+Options -Indexes

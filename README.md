@@ -1,14 +1,16 @@
-# VilleConnect - Modules Événements, Signalements & Administration
+# VilleConnect
 
 ## Overview
 This project was developed as part of the Projet Web - 2nd Year Engineering Program at **Esprit School of Engineering** (Academic Year 2026-2027).
-VilleConnect is an intelligent platform for urban services. This repository contains the **Events & Participation Module** (Mohamed), the **Urban Reports Module** (Adem) ,the **Administration, Moderation & Statistics Module** (Ela) and **Carpooling Module** (ines).
+VilleConnect is an intelligent platform for urban services. This repository contains the **Events & Participation Module** (Mohamed), the **Urban Reports Module** (Adem) ,the **Complaints Management Module** (Ela) the **Carpooling Module** (Ines), the **Local Shops & Offers Module** (Eya) and the **Users & Authentication Module** (Mohamed Jaafer).
 
 ## Features
-- **Events**: View city events, register online (Front Office), manage events (Back Office).
+- **Events (Événements & Participation)**: CRUD of two linked entities (**Lieu** and **Evenement**, joined by `lieu_id`) plus registrations. Front Office: search and filter events, price in DT (0 = free), remaining seats, status badge, validated registration, "Mes inscriptions" with cancellation and total, map of the venues in Tunisia (Leaflet, page `carte.php`). Back Office: manage venues (position chosen on a map) and events (with price), list/delete participants, statistics with revenue, filters, CSV export. Simple and advanced business rules (capacity, venue conflict, automatic status, duplicates...) are described in `docs/regles_metier.md`; Git commit plan in `docs/git_et_github_projects.md`. Advanced features: waiting list with automatic promotion, one participant cannot book two events less than 3 hours apart, no cancellation less than 24 h before, fill-rate bars, sorting and a printable ticket (`billet.php`). Existing databases: run `sql/database_evenements_migration.sql`, then `sql/database_evenements_migration_attente.sql`.
 - **Reports**: Submit urban issues (Front Office), track and update their status (Back Office).
-- **Administration**: Statistics dashboard, user moderation (block/unblock), removal of inappropriate reports, admin management and an action log (Back Office).
-- **Coupons**: printed coupon codes are generated in batches (Back Office, CSV export) and verified by customers on the Offres page (Front Office); each coupon is single-use and expires. A valid code unlocks one roulette draw for a random gain of 10–100 DT.
+- **Complaints (Réclamations)**: Submit, edit and delete a complaint with an optional PDF attachment, read the administration's answers in the "Mes réponses" tab (Front Office); list, filter, answer (add / edit / delete answers), change the status and delete complaints, with statistics by status (Back Office). Notification bell with a red counter on both sites (new complaint → admin, answer or status change → citizen).
+- **Bookings (Réservations)**: Book a sport field, a gym, a restaurant table or a leisure activity while signed in (folder `views/front/reservations/`, Front Office). Each booking starts **pending**; the opening schedule of the venue (open days, hours, exceptional closures) is checked in PHP and by a MySQL trigger (`check_booking_schedule`). "Mes réservations" shows the statuses (pending / confirmed / rejected / cancelled) and lets the citizen cancel. Back Office: statistics, filter by status, details, confirm (a confirmation e-mail is sent through Gmail SMTP, settings in `config/mail.php`) or reject, and manage venue schedules and closures (`admin_horaires.php`).
+- **Users**: Sign up (captcha, terms and privacy policy), sign in, forgotten password, profile with photo. Back Office: full CRUD of the accounts (search, filters, sorting, statistics, details page), roles and business rules (`docs/regles_metier_utilisateurs.md`).
+- **Shopkeeper space**: a user with the *Commerçant* role manages the offers of the shops he owns (`views/front/mes_offres.php`).
 - MVC Architecture using PHP Object-Oriented Programming.
 - **Trajets**: Search for available rides by departure, destination and date, propose new rides, reserve available seats, manage published rides and view reservations (Front Office).
 
@@ -18,44 +20,69 @@ VilleConnect is an intelligent platform for urban services. This repository cont
 ### Backend
 - PHP (POO), PDO, MySQL
 
-## Coupon setup
+## Theme (video, buttons, FR/EN)
+- `assets/video/` (3D day and night videos, original), `assets/css/vc.css` (theme, colours of the logo), `assets/js/vc.js` (video, 3D buttons and cards, roundabout), `assets/js/vc-lang.js` (French/English: one line per text, `français|english`).
+- It is loaded by the shared `<head>` files of the four parts of the site. The home page is `views/front/accueil.php`.
 
-`config.php` connects to the MySQL database named `villeconnect`. The SQL files currently use two different names: `database.sql` creates and selects `villeconnect_evenements`, while `database_eya.sql` and `database_eya_coupons.sql` select `villeconnect`. Until the team aligns those names, importing `database.sql` alone does not create the database used by this feature. The smallest team-side fix is to change the three `villeconnect_evenements` references in `database.sql` to `villeconnect`.
+## Architecture (MVC)
+```text
+VilleConnect/
+├── index.php          entry of the site: sign in, sign up, profile (index.php?page=...)
+├── frontoffice/       address of the citizen site
+├── backoffice/        address of the administration
+├── assets/            css, js, img, video, fonts, lib
+├── config/            database.php (connection), app.php (session, forms), routes.php, mail.php (e-mail password)
+├── controllers/       business logic and SQL queries; compte/ = accounts
+├── models/            data classes (Evenement, Lieu, Offre, Utilisateur...)
+├── includes/          shared pieces: front/ and back/ (head, navbar, footer, session, guards)
+├── views/             pages: front/ (citizens) and back/ (administrators)
+├── uploads/           files sent by users: profils/, signalements/, reclamations/
+├── sql/               database files
+└── docs/              diagrams and business rules
+```
+- Front Office session: `VC_FRONT`. Back Office session: `VC_BACK`. A citizen cannot enter the Back Office, and an administrator account cannot sign in to the Front Office.
+- `config`, `controllers`, `includes`, `models` and `sql` are closed to the browser (`.htaccess`).
 
-- Fresh install order: import `database.sql` for Events (it creates `villeconnect_evenements`), create the `villeconnect` database, then import `database_eya.sql`. That last script creates Commerce/Offre/Coupon and test coupons. **It is destructive:** it drops existing `Commerce`, `Offre` and `Coupon` tables before recreating them.
-- Existing install order: keep the existing `villeconnect` Commerce/Offre tables, import `database.sql` separately for Events if needed, then import `database_eya_coupons.sql` into `villeconnect`. It adds Coupon and test coupons without dropping the existing tables; this is the safe option for an existing installation.
-
-For an existing VilleConnect installation that already has the Coupon table, import `database_eya_coupon_roulette.sql` once into `villeconnect` to add the saved roulette gain column. New installs using either Coupon schema already get that column.
-
-Test codes inserted by the SQL scripts: `TEST-2345` (available), `TEST-USED` (already used), and `TEST-EXPR` (expired).
-
-## Architecture
-- `Models/`: data classes (Evenement, Lieu, Inscription, Signalement, Admin, JournalAction)
-- `Controllers/`: business logic and database access
-- `Views/front/`: Front Office pages, with shared components in `Views/includes/`
-- `Views/back/`: Back Office pages, with shared components in `Views/back/partials/` and `layout.php`
-- `Views/front/`: Front Office pages for Events, Reports and Carpooling, with shared components in `Views/includes/`.
+## Security
+Hashed passwords, prepared statements, escaped output, CSRF tokens, protected pages by role, separate sessions that expire after 30 minutes, and a wait after 5 failed sign-ins. Details in `docs/grille_validation.md`.
 
 ## Contributors
 - **Mohamed Houas Rhaiem** - *Events Module*
 - **Adem Touati** - *Reports Module*
-- **Ela Beitah** - *Administration, Moderation & Statistics Module*
+- **Ela Beitah** - *Complaints Management Module*
 - **ines missaoui** - *Carpooling / Trajets Module*
 - **Eya Ben Said** - *Commerces & offres locales*
+- **Mohamed Jaafer Hannechi** - *Users & Authentication Module*
 
 ## Academic Context
 Developed at **Esprit School of Engineering** - Tunisia (PW - 2A8 | 2026-2027)
 
 ## Getting Started
-1. Clone the repository into `htdocs`.
-2. Import `database.sql` (for Events) into phpMyAdmin.
-3. Import `database_adem.sql` (for Reports) into phpMyAdmin.
-4. Import `database_ela.sql` (for Administration) into phpMyAdmin.
-5. Open the Front Office:
-   - Events: `http://localhost/VilleConnect/Views/front/events.php`
-   - Reports: `http://localhost/VilleConnect/Views/front/signalements.php`
-   - Trajets: `http://localhost/VilleConnect/Views/front/trajets.php`
-6. Back Office: `http://localhost/VilleConnect/Views/back/admin_dashboard.php` (Statistics), `admin_events.php`, `admin_signalements.php`, `admin_moderation.php`, `admin_admins.php` and `admin_journal.php`.
+### Requirements
+XAMPP with PHP 8 and MariaDB (`pdo_mysql`, `mbstring` and `fileinfo` enabled, `gd` optional for the captcha image).
+
+### Installation
+1. Clone the repository into the web folder of XAMPP (`htdocs`), in a folder named `VilleConnect`.
+2. Start **Apache** and **MySQL**.
+3. In phpMyAdmin, open **Import** and choose **`sql/database_complet.sql`**. It creates the whole `villeconnect` database.
+   Already installed? Import only **`sql/mise_a_jour.sql`**: it deletes nothing.
+
+### Configuration
+- `config/database.php`: host, database, user and password (XAMPP defaults: `root`, no password).
+- `config/mail.php`: Gmail account that sends the booking confirmations. Never commit this file. Without it, copy `config/mail.example.php`.
+
+### Run
+| Site | Address | Test account |
+|---|---|---|
+| Front Office | `http://localhost/VilleConnect/frontoffice/` | `ines@example.com` (citizen), `eya@example.com` (shopkeeper) |
+| Back Office | `http://localhost/VilleConnect/backoffice/` | `admin@villeconnect.tn` |
+
+Password of the test accounts: `Admin123!`
+
+Without Apache: run `php -S localhost:8000` in the project folder, then open `http://localhost:8000/frontoffice/`.
+
+## Documentation
+`docs/grille_validation.md` and `docs/grille_trajets.md` (validation grid), `docs/regles_metier*.md` (business rules), `docs/usage_ia.md` (use of AI), `docs/utilisateurs/` and `docs/signalements/` (diagrams).
 
 ## Acknowledgments
 - Our supervisors at **Esprit School of Engineering** for their guidance.

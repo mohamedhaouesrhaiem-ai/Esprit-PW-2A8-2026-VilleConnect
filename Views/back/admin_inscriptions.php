@@ -1,7 +1,7 @@
 <?php
-require_once __DIR__ . '/admin_guard.php';
-require_once __DIR__ . '/../../Controllers/EvenementC.php';
-require_once __DIR__ . '/../../Controllers/InscriptionC.php';
+require_once __DIR__ . '/../../includes/back/admin_guard.php';
+require_once __DIR__ . '/../../controllers/EvenementC.php';
+require_once __DIR__ . '/../../controllers/InscriptionC.php';
 
 if (!isset($_GET['id'])) {
     header('Location: admin_events.php');

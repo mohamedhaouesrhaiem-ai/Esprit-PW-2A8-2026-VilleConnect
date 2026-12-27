@@ -1,6 +1,6 @@
 <?php
-require_once __DIR__ . '/admin_guard.php';
-require_once __DIR__ . '/../../Controllers/SignalementC.php';
+require_once __DIR__ . '/../../includes/back/admin_guard.php';
+require_once __DIR__ . '/../../controllers/SignalementC.php';
 
 $controller = new SignalementC();
 extract($controller->adminEdit($utilisateurConnecte));
@@ -13,7 +13,7 @@ ob_start();
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<link href="../assets/css/signalements.css" rel="stylesheet">
+<link href="../../assets/css/signalements.css" rel="stylesheet">
 
 <div class="sig-admin">
     <div class="sig-admin-hero d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
@@ -160,7 +160,7 @@ ob_start();
                             <div class="sig-upload-zone">
                                 <?php if (!empty($signalement['photo'])): ?>
                                     <div class="mb-2">
-                                        <img src="../assets/uploads/signalements/<?= $h($signalement['photo']) ?>" alt="Photo actuelle" class="sig-photo-thumb" style="max-height:150px;">
+                                        <img src="../../uploads/signalements/<?= $h($signalement['photo']) ?>" alt="Photo actuelle" class="sig-photo-thumb" style="max-height:150px;">
                                         <div class="form-check mt-2">
                                             <input class="form-check-input" type="checkbox" id="supprimer_photo" name="supprimer_photo" value="1">
                                             <label class="form-check-label small" for="supprimer_photo">Supprimer la photo actuelle</label>
@@ -191,7 +191,7 @@ ob_start();
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script src="../assets/js/signalements.js"></script>
+<script src="../../assets/js/signalements.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     SigModule.initCategorySuggester('titre', 'description', 'categorie_id', 'sig-suggest-hint');

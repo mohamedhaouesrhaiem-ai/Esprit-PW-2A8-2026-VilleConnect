@@ -1,6 +1,6 @@
 <?php
-require_once __DIR__ . '/../includes/session.php';
-require_once __DIR__ . '/../../Controllers/SignalementC.php';
+require_once __DIR__ . '/../../includes/front/session.php';
+require_once __DIR__ . '/../../controllers/SignalementC.php';
 
 $controller = new SignalementC();
 extract($controller->frontEdit($utilisateurConnecte));
@@ -13,15 +13,15 @@ $h = function ($value) { return htmlspecialchars((string) $value, ENT_QUOTES, 'U
 <html lang="fr">
 
 <head>
-    <?php require_once __DIR__ . '/../includes/head.php'; ?>
+    <?php require_once __DIR__ . '/../../includes/front/head.php'; ?>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-    <link href="../assets/css/signalements.css" rel="stylesheet">
+    <link href="../../assets/css/signalements.css" rel="stylesheet">
 </head>
 
 <body>
-    <?php require_once __DIR__ . '/../includes/spinner.php'; ?>
-    <?php require_once __DIR__ . '/../includes/navbar.php'; ?>
+    <?php require_once __DIR__ . '/../../includes/front/spinner.php'; ?>
+    <?php require_once __DIR__ . '/../../includes/front/navbar.php'; ?>
 
     <section class="sig-hero" style="padding: 40px 0;">
         <div class="container">
@@ -138,7 +138,7 @@ $h = function ($value) { return htmlspecialchars((string) $value, ENT_QUOTES, 'U
                         <div class="sig-upload-zone">
                             <?php if (!empty($signalement['photo'])): ?>
                                 <div class="mb-2">
-                                    <img src="../assets/uploads/signalements/<?= $h($signalement['photo']) ?>" alt="Photo actuelle" class="sig-photo-thumb" style="max-height:160px;">
+                                    <img src="../../uploads/signalements/<?= $h($signalement['photo']) ?>" alt="Photo actuelle" class="sig-photo-thumb" style="max-height:160px;">
                                     <div class="form-check mt-2">
                                         <input class="form-check-input" type="checkbox" id="supprimer_photo" name="supprimer_photo" value="1">
                                         <label class="form-check-label small" for="supprimer_photo">Supprimer la photo actuelle</label>
@@ -177,11 +177,11 @@ $h = function ($value) { return htmlspecialchars((string) $value, ENT_QUOTES, 'U
         </div>
     </div>
 
-    <?php require_once __DIR__ . '/../includes/footer.php'; ?>
+    <?php require_once __DIR__ . '/../../includes/front/footer.php'; ?>
     <?php
     $extraScripts = <<<HTML
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script src="../assets/js/signalements.js"></script>
+<script src="../../assets/js/signalements.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     SigModule.initCategorySuggester('titre', 'description', 'categorie_id', 'sig-suggest-hint');
@@ -193,4 +193,4 @@ document.addEventListener('DOMContentLoaded', function () {
 </script>
 HTML;
     ?>
-    <?php require_once __DIR__ . '/../includes/scripts.php'; ?>
+    <?php require_once __DIR__ . '/../../includes/front/scripts.php'; ?>

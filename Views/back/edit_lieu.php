@@ -1,6 +1,6 @@
 <?php
-require_once __DIR__ . '/admin_guard.php';
-require_once __DIR__ . '/../../Controllers/LieuC.php';
+require_once __DIR__ . '/../../includes/back/admin_guard.php';
+require_once __DIR__ . '/../../controllers/LieuC.php';
 
 if (!isset($_GET['id'])) {
     header('Location: admin_lieux.php');

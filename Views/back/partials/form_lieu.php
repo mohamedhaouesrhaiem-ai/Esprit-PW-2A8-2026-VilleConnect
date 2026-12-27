@@ -34,8 +34,8 @@
     <button type="submit" name="enregistrer" class="btn btn-success">Enregistrer</button>
     <a href="admin_lieux.php" class="btn btn-secondary">Annuler</a>
 </form>
-<link rel="stylesheet" href="../assets/lib/leaflet/leaflet.css">
-<script src="../assets/lib/leaflet/leaflet.js"></script>
-<script src="../assets/js/carte.js"></script>
-<script src="../assets/js/validation-events.js"></script>
+<link rel="stylesheet" href="../../assets/lib/leaflet/leaflet.css">
+<script src="../../assets/lib/leaflet/leaflet.js"></script>
+<script src="../../assets/js/carte.js"></script>
+<script src="../../assets/js/validation-events.js"></script>
 <script>choisirPosition();</script>

@@ -1,6 +1,6 @@
 <?php
-require_once __DIR__ . '/admin_guard.php';
-require_once __DIR__ . '/../../Controllers/SignalementC.php';
+require_once __DIR__ . '/../../includes/back/admin_guard.php';
+require_once __DIR__ . '/../../controllers/SignalementC.php';
 
 $controller = new SignalementC();
 $data = $controller->adminExportData();

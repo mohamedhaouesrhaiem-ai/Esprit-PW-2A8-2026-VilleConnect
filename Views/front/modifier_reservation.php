@@ -1,8 +1,8 @@
 <?php
-require_once __DIR__ . '/../includes/front_guard.php';  
-require_once __DIR__ . '/../../Controllers/TrajetC.php';
-require_once __DIR__ . '/../../Controllers/ReservationC.php';
-require_once __DIR__ . '/../includes/mobilite_helpers.php';
+require_once __DIR__ . '/../../includes/front/front_guard.php';  
+require_once __DIR__ . '/../../controllers/TrajetC.php';
+require_once __DIR__ . '/../../controllers/ReservationC.php';
+require_once __DIR__ . '/../../includes/mobilite_helpers.php';
 
 $controller = new TrajetC();
 $resaC = new ReservationC();
@@ -37,7 +37,10 @@ if ($autorise) {
     if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $nb = filter_var(isset($_POST['nb_places']) ? $_POST['nb_places'] : null, FILTER_VALIDATE_INT, array('options' => array('min_range' => 1, 'max_range' => 8)));
 
-        if ($nb === false) {
+        if (!mobiliteCsrfValide()) {
+            $errors[] = "Formulaire expiré. Réessayez.";
+            $nb = (int) $reservation['nb_places'];
+        } elseif ($nb === false) {
             $errors[] = "Le nombre de places doit être compris entre 1 et 8.";
             $nb = (int) $reservation['nb_places'];
         } else {
@@ -54,15 +57,15 @@ if ($autorise) {
 
 $pageTitle = 'Modifier ma réservation';
 $currentPage = 'trajets';
-$extraScripts = '<script src="../assets/js/validation-trajets.js"></script>';
+$extraScripts = '<script src="../../assets/js/validation-trajets.js"></script>';
 ?>
 <!DOCTYPE html>
 <html lang="fr">
-<head><?php require_once __DIR__ . '/../includes/head.php'; ?></head>
+<head><?php require_once __DIR__ . '/../../includes/front/head.php'; ?></head>
 <body>
-    <?php require_once __DIR__ . '/../includes/spinner.php'; ?>
-    <?php require_once __DIR__ . '/../includes/mobilite_bg.php'; ?>
-    <?php require_once __DIR__ . '/../includes/navbar.php'; ?>
+    <?php require_once __DIR__ . '/../../includes/front/spinner.php'; ?>
+    <?php require_once __DIR__ . '/../../includes/front/mobilite_bg.php'; ?>
+    <?php require_once __DIR__ . '/../../includes/front/navbar.php'; ?>
     <div class="container py-5" style="min-height: 60vh;">
         <div class="row justify-content-center"><div class="col-md-6">
             <h2 class="text-center mb-4">Modifier ma réservation</h2>
@@ -88,9 +91,10 @@ $extraScripts = '<script src="../assets/js/validation-trajets.js"></script>';
                 <?php } ?>
 
                 <form method="POST" id="formReservation" action="modifier_reservation.php?id=<?php echo (int) $id; ?>">
+                    <?php echo mobiliteChampCsrf(); ?>
                     <div class="mb-3">
-                        <label class="form-label">Nombre de places (maximum <?php echo (int) $maxPlaces; ?>)</label>
-                        <input type="number" name="nb_places" class="form-control" min="1" max="<?php echo (int) $maxPlaces; ?>" value="<?php echo (int) $nb; ?>" required>
+                        <label class="form-label" for="nb_places">Nombre de places (maximum <?php echo (int) $maxPlaces; ?>)</label>
+                        <input type="number" id="nb_places" name="nb_places" class="form-control" min="1" max="<?php echo (int) $maxPlaces; ?>" value="<?php echo (int) $nb; ?>" required>
                     </div>
                     <button type="submit" class="btn btn-warning w-100">Enregistrer</button>
                     <a href="mes_reservations.php" class="btn btn-outline-secondary w-100 mt-2">Annuler</a>
@@ -98,5 +102,5 @@ $extraScripts = '<script src="../assets/js/validation-trajets.js"></script>';
             <?php } ?>
         </div></div>
     </div>
-    <?php require_once __DIR__ . '/../includes/footer.php'; ?>
-    <?php require_once __DIR__ . '/../includes/scripts.php'; ?>
+    <?php require_once __DIR__ . '/../../includes/front/footer.php'; ?>
+    <?php require_once __DIR__ . '/../../includes/front/scripts.php'; ?>

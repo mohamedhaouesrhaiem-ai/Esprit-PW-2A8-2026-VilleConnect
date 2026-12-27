@@ -1,9 +1,9 @@
 <?php
-require_once '../../config.php';
-require_once '../../Models/Reclamation.php';
-require_once '../../Controllers/ReponseReclamationC.php';
+require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../models/Reclamation.php';
+require_once __DIR__ . '/ReponseReclamationC.php';
 
-define('DOSSIER_PDF', '../../uploads/');
+define('DOSSIER_PDF', '../../uploads/reclamations/');
 define('TAILLE_MAX_PDF', 2 * 1024 * 1024);
 
 class ReclamationC {
@@ -78,11 +78,13 @@ class ReclamationC {
         if (!in_array($type, $this->getTypes())) {
             $erreurs[] = "Veuillez choisir un type de réclamation.";
         }
-        if (empty($sujet)) {
-            $erreurs[] = "Le sujet est obligatoire.";
+        $taille = mb_strlen(trim($sujet));
+        if ($taille < 5 || $taille > 150) {
+            $erreurs[] = "Le sujet doit contenir entre 5 et 150 caractères.";
         }
-        if (empty($description)) {
-            $erreurs[] = "La description est obligatoire.";
+        $taille = mb_strlen(trim($description));
+        if ($taille < 20 || $taille > 2000) {
+            $erreurs[] = "La description doit contenir entre 20 et 2000 caractères.";
         }
         return $erreurs;
     }
@@ -101,12 +103,17 @@ class ReclamationC {
             $resultat['erreur'] = "La pièce jointe doit être un fichier PDF.";
             return $resultat;
         }
+        // Le nom peut mentir : on regarde aussi le début du fichier.
+        if (file_get_contents($fichier['tmp_name'], false, null, 0, 5) !== '%PDF-') {
+            $resultat['erreur'] = "La pièce jointe doit être un fichier PDF.";
+            return $resultat;
+        }
         if ($fichier['size'] > TAILLE_MAX_PDF) {
             $resultat['erreur'] = "Le PDF ne doit pas dépasser 2 Mo.";
             return $resultat;
         }
         if (!is_dir(DOSSIER_PDF)) {
-            mkdir(DOSSIER_PDF);
+            mkdir(DOSSIER_PDF, 0755, true);
         }
         $nom = 'reclamation_' . time() . '_' . rand(1000, 9999) . '.pdf';
         if (move_uploaded_file($fichier['tmp_name'], DOSSIER_PDF . $nom)) {

@@ -1,6 +1,6 @@
 <?php
-require_once __DIR__ . '/admin_guard.php';
-require_once __DIR__ . '/../../Controllers/CategorieSignalementC.php';
+require_once __DIR__ . '/../../includes/back/admin_guard.php';
+require_once __DIR__ . '/../../controllers/CategorieSignalementC.php';
 
 $controller = new CategorieSignalementC();
 extract($controller->adminList());
@@ -12,7 +12,7 @@ ob_start();
 ?>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
-<link href="../assets/css/signalements.css" rel="stylesheet">
+<link href="../../assets/css/signalements.css" rel="stylesheet">
 
 <div class="sig-admin">
     <div class="sig-admin-hero d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
@@ -93,7 +93,7 @@ ob_start();
         </div>
     </div>
 </div>
-<script src="../assets/js/signalements.js"></script>
+<script src="../../assets/js/signalements.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     SigModule.initCategoryFormValidation('#cat-create-form');

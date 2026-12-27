@@ -1,7 +1,7 @@
 <?php
-require_once __DIR__ . '/admin_guard.php';
-require_once __DIR__ . '/../../Controllers/TrajetC.php';
-require_once __DIR__ . '/../includes/mobilite_helpers.php';
+require_once __DIR__ . '/../../includes/back/admin_guard.php';
+require_once __DIR__ . '/../../controllers/TrajetC.php';
+require_once __DIR__ . '/../../includes/mobilite_helpers.php';
 
 $controller = new TrajetC();
 $users = $controller->getUtilisateurs();
@@ -21,7 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     // 1) On garde ce que l'administrateur a saisi
     foreach ($in as $nom => $valeur) {
         if (isset($_POST[$nom])) {
-            $in[$nom] = $_POST[$nom];
+            $in[$nom] = mobiliteChamp($nom);
         }
     }
 
@@ -29,6 +29,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $resultat = $controller->validate($_POST);
     $errors = $resultat[0];
     $d = $resultat[1];
+
+    if (!mobiliteCsrfValide()) {
+        $errors[] = "Formulaire expiré. Réessayez.";
+    }
 
     if (count($errors) == 0) {
         $trajet = new Trajet($d['conducteur_id'], $d['depart'], $d['arrivee'], $d['date_depart'], $d['places'], $d['prix']);

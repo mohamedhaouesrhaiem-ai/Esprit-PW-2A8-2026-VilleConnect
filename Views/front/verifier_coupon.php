@@ -14,8 +14,9 @@ ob_start(function ($output) {
     }
     return $output;
 });
-require_once __DIR__ . '/../../Controllers/CouponC.php';
-if (session_status() !== PHP_SESSION_ACTIVE) { session_start(); }
+require_once __DIR__ . '/../../controllers/CouponC.php';
+require_once __DIR__ . '/../../config/session.php';
+demarrerSession('VC_FRONT');
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');

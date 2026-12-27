@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../../Controllers/OffreC.php';
+require_once __DIR__ . '/../../controllers/OffreC.php';
 $controller = new OffreC();
 
 $commerces = $controller->getCommerces();
@@ -8,15 +8,19 @@ $commerce_id = filter_var($_GET['commerce_id'] ?? '', FILTER_VALIDATE_INT);
 $commerce_id = in_array($commerce_id, $commerceIds, true) ? $commerce_id : '';
 
 $offres = $controller->getOffres($commerce_id, true);
+$nomCommerce = '';
+foreach ($commerces as $c) {
+    if ($commerce_id === (int) $c['id']) { $nomCommerce = $c['nom']; }
+}
 $pageTitle = 'Offres Locales';
 $currentPage = 'offres';
 ?>
 <!DOCTYPE html>
 <html lang="fr">
-<head><?php require_once __DIR__ . '/../includes/head.php'; ?></head>
+<head><?php require_once __DIR__ . '/../../includes/front/head.php'; ?></head>
 <body>
-    <?php require_once __DIR__ . '/../includes/spinner.php'; ?>
-    <?php require_once __DIR__ . '/../includes/navbar.php'; ?>
+    <?php require_once __DIR__ . '/../../includes/front/spinner.php'; ?>
+    <?php require_once __DIR__ . '/../../includes/front/navbar.php'; ?>
 
     <div class="container-fluid bg-primary py-5 mb-5 page-header">
         <div class="container py-5">
@@ -48,21 +52,59 @@ $currentPage = 'offres';
                 <div class="col-md-3"><button type="submit" class="btn btn-primary w-100">Filtrer</button></div>
             </form>
 
-            <div class="row g-4 justify-content-center">
+            <h2 class="vc-offre-titre mb-4" id="offres" style="scroll-margin-top: 90px;"><?= $nomCommerce != '' ? htmlspecialchars($nomCommerce) : 'Toutes les offres' ?></h2>
+            <div class="row g-4">
                 <?php if (empty($offres)): ?>
-                    <div class="text-center"><p>Aucune offre en cours pour le moment.</p></div>
+                    <div class="col-12">
+                        <p>Aucune offre en cours pour le moment.</p>
+                        <?php if ($nomCommerce != '') { ?><a href="offres.php#offres" class="btn btn-secondary">Voir toutes les offres</a><?php } ?>
+                    </div>
                 <?php endif; ?>
                 <?php foreach ($offres as $o): ?>
+                <?php $jours = (int) $o['jours_restants']; ?>
                 <div class="col-lg-4 col-md-6">
-                    <div class="course-item bg-light">
-                        <div class="text-center p-4 pb-0">
-                            <h3 class="mb-2 text-primary">-<?= (int)$o['reduction'] ?>%</h3>
-                            <h5 class="mb-2"><?= htmlspecialchars($o['titre']) ?></h5>
-                            <p class="mb-3"><?= htmlspecialchars($o['description'] ?? '') ?></p>
-                        </div>
-                        <div class="d-flex border-top">
-                            <small class="flex-fill text-center border-end py-2"><i class="fa fa-store text-primary me-2"></i><?= htmlspecialchars($o['commerce_nom']) ?></small>
-                            <small class="flex-fill text-center py-2"><i class="fa fa-calendar text-primary me-2"></i>Jusqu'au <?= date('d/m/Y', strtotime($o['date_fin'])) ?></small>
+                    <button type="button" class="course-item vc-offre" data-bs-toggle="modal" data-bs-target="#offre<?= (int)$o['id'] ?>">
+                        <span class="position-relative overflow-hidden d-block">
+                            <img class="img-fluid" src="<?= $controller->getPhoto($o['categorie_id']) ?>" alt="">
+                            <span class="vc-reduc">-<?= (int)$o['reduction'] ?>%</span>
+                        </span>
+                        <span class="d-block p-4 pb-3">
+                            <strong class="d-block h5 mb-2"><?= htmlspecialchars($o['titre']) ?></strong>
+                            <span class="d-block mb-3"><?= htmlspecialchars($o['description'] ?? '') ?></span>
+                            <span class="d-block text-primary fw-bold">Voir les détails</span>
+                        </span>
+                        <span class="d-flex border-top">
+                            <small class="flex-fill text-center border-end py-2 px-2"><i class="fa fa-store text-primary me-2"></i><?= htmlspecialchars($o['commerce_nom']) ?></small>
+                            <small class="flex-fill text-center py-2 px-2"><i class="fa fa-calendar text-primary me-2"></i><span>Jusqu'au <?= date('d/m/Y', strtotime($o['date_fin'])) ?></span></small>
+                        </span>
+                    </button>
+                </div>
+
+                <!-- Détails de l'offre -->
+                <div class="modal fade vc-detail" id="offre<?= (int)$o['id'] ?>" tabindex="-1" aria-labelledby="offreTitre<?= (int)$o['id'] ?>" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered modal-lg">
+                        <div class="modal-content">
+                            <div class="row g-0">
+                                <div class="col-md-5"><img src="<?= $controller->getPhoto($o['categorie_id']) ?>" alt=""></div>
+                                <div class="col-md-7 p-4">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div class="vc-pourcent">-<?= (int)$o['reduction'] ?>%</div>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                                    </div>
+                                    <h3 class="mt-3" id="offreTitre<?= (int)$o['id'] ?>"><?= htmlspecialchars($o['titre']) ?></h3>
+                                    <p class="mb-0"><?= htmlspecialchars($o['description'] ?? '') ?></p>
+                                    <dl>
+                                        <dt><i class="fa fa-store"></i></dt>
+                                        <dd><strong><?= htmlspecialchars($o['commerce_nom']) ?></strong><br><span class="text-muted"><?= htmlspecialchars($o['commerce_description'] ?? '') ?></span></dd>
+                                        <dt><i class="fa fa-map-marker-alt"></i></dt><dd><?= htmlspecialchars($o['adresse']) ?></dd>
+                                        <dt><i class="fa fa-phone"></i></dt><dd><a href="tel:<?= htmlspecialchars($o['telephone']) ?>"><?= htmlspecialchars($o['telephone']) ?></a></dd>
+                                        <dt><i class="fa fa-calendar"></i></dt>
+                                        <dd><span>Du <?= date('d/m/Y', strtotime($o['date_debut'])) ?> au <?= date('d/m/Y', strtotime($o['date_fin'])) ?></span><br>
+                                            <span class="text-muted"><?= $jours > 0 ? 'Encore ' . $jours . ' jour(s)' : "Dernier jour aujourd'hui" ?></span></dd>
+                                    </dl>
+                                    <a href="offres.php?commerce_id=<?= (int)$o['commerce_id'] ?>#offres" class="btn btn-success">Les offres de ce commerce</a>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -138,11 +180,11 @@ $currentPage = 'offres';
                 '<div class="border border-2 border-success rounded p-3 text-center" style="border-style:dashed !important;">' +
                 '<div class="text-success fw-bold mb-2"><i class="fa fa-check-circle me-1"></i>Code accepté — la roulette tourne !</div>' +
                 '<div class="position-relative mx-auto mb-3" style="width:180px;height:180px;">' +
-                '<div id="couponWheel" style="width:180px;height:180px;border-radius:50%;padding:12px;background:conic-gradient(#2f855a 0deg 45deg,#f6c453 45deg 90deg,#d97745 90deg 135deg,#4c8c72 135deg 180deg,#e9a93a 180deg 225deg,#78a66a 225deg 270deg,#e47a55 270deg 315deg,#a8c58f 315deg 360deg);transition:transform 3s cubic-bezier(.12,.72,.14,1);">' +
-                '<div style="height:100%;width:100%;border-radius:50%;background:#fffdf7;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 2px #1f4a35;">' +
+                '<div id="couponWheel" style="width:180px;height:180px;border-radius:50%;padding:12px;background:conic-gradient(#2ECC71 0deg 45deg,#145a86 45deg 90deg,#fff 90deg 135deg,#0B3C5D 135deg 180deg,#2ECC71 180deg 225deg,#145a86 225deg 270deg,#fff 270deg 315deg,#0B3C5D 315deg 360deg);transition:transform 3s cubic-bezier(.12,.72,.14,1);">' +
+                '<div style="height:100%;width:100%;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 2px #0B3C5D;">' +
                 '<span id="rouletteAmount" class="fw-bold text-primary" style="font-size:2.3rem;" aria-live="polite">--</span><span class="fw-bold text-primary ms-1">DT</span>' +
                 '</div></div>' +
-                '<div style="position:absolute;top:-5px;left:calc(50% - 10px);width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-top:22px solid #1f4a35;"></div>' +
+                '<div style="position:absolute;top:-5px;left:calc(50% - 10px);width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-top:22px solid #2ECC71;"></div>' +
                 '</div>' +
                 '<div class="mb-2 fw-bold">Votre gain</div>' +
                 '<div class="small">' + shop + '</div>' +
@@ -156,7 +198,7 @@ $currentPage = 'offres';
             var amount = document.getElementById('rouletteAmount');
             var prizeText = document.getElementById('couponPrizeText');
             if (animate) {
-                var spin = 1440 + Math.floor(Math.random() * 720);
+                var spin = 1440 + 360 * Math.floor(Math.random() * 3);
                 window.setTimeout(function () { wheel.style.transform = 'rotate(' + spin + 'deg)'; }, 30);
                 var ticker = window.setInterval(function () {
                     amount.textContent = String(10 + Math.floor(Math.random() * 91));
@@ -208,5 +250,5 @@ $currentPage = 'offres';
     </script>
     <?php $extraScripts = ob_get_clean(); ?>
 
-    <?php require_once __DIR__ . '/../includes/footer.php'; ?>
-    <?php require_once __DIR__ . '/../includes/scripts.php'; ?>
+    <?php require_once __DIR__ . '/../../includes/front/footer.php'; ?>
+    <?php require_once __DIR__ . '/../../includes/front/scripts.php'; ?>

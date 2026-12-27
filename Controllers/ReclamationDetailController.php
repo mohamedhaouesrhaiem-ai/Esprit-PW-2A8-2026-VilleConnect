@@ -1,8 +1,8 @@
 <?php
-require_once '../../Controllers/Controller.php';
-require_once '../../Controllers/ReclamationC.php';
-require_once '../../Controllers/NotificationC.php';
-require_once '../../Models/ReponseReclamation.php';
+require_once __DIR__ . '/Controller.php';
+require_once __DIR__ . '/ReclamationC.php';
+require_once __DIR__ . '/NotificationC.php';
+require_once __DIR__ . '/../models/ReponseReclamation.php';
 
 class ReclamationDetailController extends Controller {
     protected $page = 'reclamations';

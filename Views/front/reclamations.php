@@ -1,7 +1,7 @@
 <?php
-require_once '../../Controllers/ReclamationC.php';
-require_once '../../Models/Reclamation.php';
-require_once '../../Controllers/NotificationC.php';
+require_once __DIR__ . '/../../controllers/ReclamationC.php';
+require_once __DIR__ . '/../../models/Reclamation.php';
+require_once __DIR__ . '/../../controllers/NotificationC.php';
 
 $reclamationC = new ReclamationC();
 $notificationC = new NotificationC();
@@ -9,7 +9,7 @@ $reponseC = new ReponseReclamationC();
 $erreurs = [];
 $message = '';
 
-require_once '../includes/front_guard.php';
+require_once __DIR__ . '/../../includes/front/front_guard.php';
 
 $type = '';
 $sujet = '';
@@ -76,11 +76,11 @@ $currentPage = 'reclamations';
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <?php require_once '../includes/head.php'; ?>
+    <?php require_once __DIR__ . '/../../includes/front/head.php'; ?>
 </head>
 <body>
-    <?php require_once '../includes/spinner.php'; ?>
-    <?php require_once '../includes/navbar.php'; ?>
+    <?php require_once __DIR__ . '/../../includes/front/spinner.php'; ?>
+    <?php require_once __DIR__ . '/../../includes/front/navbar.php'; ?>
 
     <div class="container-fluid bg-primary py-5 mb-5 page-header">
         <div class="container py-5">
@@ -101,13 +101,13 @@ $currentPage = 'reclamations';
         <?php } ?>
 
         <?php if (!empty($message)) { ?>
-            <div class="alert alert-success"><?= $message; ?></div>
+            <div class="alert alert-success"><?= htmlspecialchars((string) $message) ?></div>
         <?php } ?>
         <?php if (!empty($erreurs)) { ?>
             <div class="alert alert-danger">
                 <ul class="mb-0">
                     <?php foreach ($erreurs as $e) { ?>
-                        <li><?= $e; ?></li>
+                        <li><?= htmlspecialchars((string) $e) ?></li>
                     <?php } ?>
                 </ul>
             </div>
@@ -119,31 +119,31 @@ $currentPage = 'reclamations';
                 <?php if (empty($uid)) { ?>
                     <p class="text-muted">Choisissez d'abord votre nom en haut de la page.</p>
                 <?php } else { ?>
-                <form method="POST" action="reclamations.php" enctype="multipart/form-data" class="p-4 bg-light rounded">
+                <form data-valider method="POST" action="reclamations.php" enctype="multipart/form-data" class="p-4 bg-light rounded">
                     <div class="mb-3">
                         <label for="type" class="form-label">Type</label>
-                        <select name="type" id="type" class="form-select">
+                        <select name="type" data-regles="requis" id="type" class="form-select">
                             <option value="">-- Choisir --</option>
                             <?php foreach ($reclamationC->getTypes() as $t) { ?>
                                 <?php if ($t == $type) { ?>
-                                    <option value="<?= $t; ?>" selected><?= $t; ?></option>
+                                    <option value="<?= htmlspecialchars((string) $t) ?>" selected><?= htmlspecialchars((string) $t) ?></option>
                                 <?php } else { ?>
-                                    <option value="<?= $t; ?>"><?= $t; ?></option>
+                                    <option value="<?= htmlspecialchars((string) $t) ?>"><?= htmlspecialchars((string) $t) ?></option>
                                 <?php } ?>
                             <?php } ?>
                         </select>
                     </div>
                     <div class="mb-3">
                         <label for="sujet" class="form-label">Sujet</label>
-                        <input type="text" name="sujet" id="sujet" class="form-control" minlength="5" maxlength="150" placeholder="Ex : Remise non appliquée" value="<?= $sujet; ?>">
+                        <input type="text" name="sujet" data-regles="requis|min:5|max:150" id="sujet" class="form-control" minlength="5" maxlength="150" placeholder="Ex : Remise non appliquée" value="<?= htmlspecialchars((string) $sujet) ?>">
                     </div>
                     <div class="mb-3">
                         <label for="description" class="form-label">Description</label>
-                        <textarea name="description" id="description" class="form-control" rows="5" minlength="20" placeholder="Décrivez le problème (20 caractères minimum)"><?= $description; ?></textarea>
+                        <textarea name="description" data-regles="requis|min:20|max:2000" id="description" class="form-control" rows="5" minlength="20" placeholder="Décrivez le problème (20 caractères minimum)"><?= htmlspecialchars((string) $description) ?></textarea>
                     </div>
                     <div class="mb-3">
                         <label for="fichier" class="form-label">Pièce jointe PDF (facultative, 2 Mo maximum)</label>
-                        <input type="file" name="fichier" id="fichier" class="form-control" accept=".pdf,application/pdf">
+                        <input type="file" name="fichier" data-regles="pdf" id="fichier" class="form-control" accept=".pdf,application/pdf">
                     </div>
                     <button type="submit" name="envoyer" class="btn btn-primary w-100">Envoyer la réclamation</button>
                 </form>
@@ -161,9 +161,9 @@ $currentPage = 'reclamations';
                     </li>
                     <li class="nav-item">
                         <?php if ($vue == 'reponses') { ?>
-                            <a class="nav-link active fw-bold" href="reclamations.php?vue=reponses">Mes réponses (<?= $totalReponses; ?>)</a>
+                            <a class="nav-link active fw-bold" href="reclamations.php?vue=reponses">Mes réponses (<?= htmlspecialchars((string) $totalReponses) ?>)</a>
                         <?php } else { ?>
-                            <a class="nav-link" href="reclamations.php?vue=reponses">Mes réponses (<?= $totalReponses; ?>)</a>
+                            <a class="nav-link" href="reclamations.php?vue=reponses">Mes réponses (<?= htmlspecialchars((string) $totalReponses) ?>)</a>
                         <?php } ?>
                     </li>
                 </ul>
@@ -177,20 +177,20 @@ $currentPage = 'reclamations';
                 <article class="card mb-3" id="reclamation-<?= $r['id']; ?>">
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-start">
-                            <h3 class="h5 mb-1"><?= $r['sujet']; ?></h3>
-                            <span class="badge <?= $r['couleur']; ?>"><?= $r['statut']; ?></span>
+                            <h3 class="h5 mb-1"><?= htmlspecialchars((string) $r['sujet']) ?></h3>
+                            <span class="badge <?= $r['couleur']; ?>"><?= htmlspecialchars((string) $r['statut']) ?></span>
                         </div>
-                        <p class="small text-muted mb-2"><?= $r['type']; ?> · <?= $r['date_creation']; ?></p>
-                        <p class="mb-2"><?= $r['description']; ?></p>
+                        <p class="small text-muted mb-2"><?= htmlspecialchars((string) $r['type']) ?> · <?= htmlspecialchars((string) $r['date_creation']) ?></p>
+                        <p class="mb-2"><?= htmlspecialchars((string) $r['description']) ?></p>
 
                         <?php if (!empty($r['fichier'])) { ?>
-                            <p class="mb-2"><a href="../../uploads/<?= $r['fichier']; ?>" target="_blank"><i class="fa fa-file-pdf me-1"></i>Voir le PDF joint</a></p>
+                            <p class="mb-2"><a href="../../uploads/reclamations/<?= htmlspecialchars((string) $r['fichier']) ?>" target="_blank"><i class="fa fa-file-pdf me-1"></i>Voir le PDF joint</a></p>
                         <?php } ?>
                         <?php if ($r['nbReponses'] > 0) { ?>
                             <p class="mb-2"><a href="reclamations.php?vue=reponses#reponses-<?= $r['id']; ?>"><?= $r['nbReponses']; ?> réponse(s) de l'administration</a></p>
                         <?php } ?>
 
-                        <span class="badge <?= $r['couleur']; ?>"><?= $r['statut']; ?></span>
+                        <span class="badge <?= $r['couleur']; ?>"><?= htmlspecialchars((string) $r['statut']) ?></span>
                     </div>
                 </article>
                 <?php } ?>
@@ -205,14 +205,14 @@ $currentPage = 'reclamations';
                 <article class="card mb-3" id="reponses-<?= $r['id']; ?>">
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-start">
-                            <h3 class="h5 mb-1">Réclamation : <?= $r['sujet']; ?></h3>
-                            <span class="badge <?= $r['couleur']; ?>"><?= $r['statut']; ?></span>
+                            <h3 class="h5 mb-1">Réclamation : <?= htmlspecialchars((string) $r['sujet']) ?></h3>
+                            <span class="badge <?= $r['couleur']; ?>"><?= htmlspecialchars((string) $r['statut']) ?></span>
                         </div>
-                        <p class="small text-muted mb-3"><?= $r['type']; ?> · <?= $r['date_creation']; ?></p>
+                        <p class="small text-muted mb-3"><?= htmlspecialchars((string) $r['type']) ?> · <?= htmlspecialchars((string) $r['date_creation']) ?></p>
                         <?php foreach ($r['reponses'] as $rep) { ?>
                             <div class="p-3 mb-2 bg-light rounded">
-                                <p class="small fw-bold mb-1">Réponse · <?= $rep['date_reponse']; ?></p>
-                                <p class="mb-0"><?= $rep['message']; ?></p>
+                                <p class="small fw-bold mb-1">Réponse · <?= htmlspecialchars((string) $rep['date_reponse']) ?></p>
+                                <p class="mb-0"><?= htmlspecialchars((string) $rep['message']) ?></p>
                             </div>
                         <?php } ?>
                     </div>
@@ -223,5 +223,5 @@ $currentPage = 'reclamations';
         </div>
     </div>
 
-    <?php require_once '../includes/footer.php'; ?>
-    <?php require_once '../includes/scripts.php'; ?>
+    <?php require_once __DIR__ . '/../../includes/front/footer.php'; ?>
+    <?php require_once __DIR__ . '/../../includes/front/scripts.php'; ?>

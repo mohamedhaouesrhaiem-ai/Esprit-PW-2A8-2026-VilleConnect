@@ -1,6 +1,6 @@
 <?php
-require_once __DIR__ . '/../../Controllers/EvenementC.php';
-require_once __DIR__ . '/../../Controllers/LieuC.php';
+require_once __DIR__ . '/../../controllers/EvenementC.php';
+require_once __DIR__ . '/../../controllers/LieuC.php';
 
 $ec = new EvenementC();
 $lc = new LieuC();
@@ -20,11 +20,11 @@ $currentPage = 'events';
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <?php require_once __DIR__ . '/../includes/head.php'; ?>
+    <?php require_once __DIR__ . '/../../includes/front/head.php'; ?>
 </head>
 <body>
-    <?php require_once __DIR__ . '/../includes/spinner.php'; ?>
-    <?php require_once __DIR__ . '/../includes/navbar.php'; ?>
+    <?php require_once __DIR__ . '/../../includes/front/spinner.php'; ?>
+    <?php require_once __DIR__ . '/../../includes/front/navbar.php'; ?>
 
     <div class="container-fluid bg-primary py-5 mb-5 page-header">
         <div class="container py-5">
@@ -66,7 +66,7 @@ $currentPage = 'events';
                 <div class="col-lg-4 col-md-6">
                     <div class="course-item bg-light">
                         <div class="position-relative overflow-hidden">
-                            <img class="img-fluid" src="../assets/<?= $ec->getImage($e) ?>" alt="">
+                            <img class="img-fluid" src="../../<?= $ec->getImage($e) ?>" alt="">
                             <span class="badge bg-<?= $ec->getBadge($statut) ?> position-absolute top-0 end-0 m-3"><?= $statut ?></span>
                             <div class="w-100 d-flex justify-content-center position-absolute bottom-0 start-0 mb-4">
                                 <?php if ($statut == 'À venir') { ?>
@@ -95,5 +95,5 @@ $currentPage = 'events';
         </div>
     </div>
 
-    <?php require_once __DIR__ . '/../includes/footer.php'; ?>
-    <?php require_once __DIR__ . '/../includes/scripts.php'; ?>
+    <?php require_once __DIR__ . '/../../includes/front/footer.php'; ?>
+    <?php require_once __DIR__ . '/../../includes/front/scripts.php'; ?>

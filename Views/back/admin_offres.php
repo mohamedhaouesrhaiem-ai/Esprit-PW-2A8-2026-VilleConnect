@@ -1,5 +1,6 @@
 <?php
-require_once __DIR__ . '/../../Controllers/OffreC.php';
+require_once __DIR__ . '/../../includes/back/admin_guard.php';
+require_once __DIR__ . '/../../controllers/OffreC.php';
 $controller = new OffreC();
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) {
     $id = filter_var($_POST['delete_id'], FILTER_VALIDATE_INT);

@@ -1,6 +1,6 @@
 <?php
-require_once __DIR__ . '/admin_guard.php';
-require_once __DIR__ . '/../../config.php';
+require_once __DIR__ . '/../../includes/back/admin_guard.php';
+require_once __DIR__ . '/../../config/database.php';
 $pdo = config::getConnexion();
 
 $day_names = ['', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
@@ -80,8 +80,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'], $_POST['ven
         $date = isset($_POST['closure_date']) ? trim($_POST['closure_date']) : '';
         $reason = isset($_POST['reason']) ? trim($_POST['reason']) : '';
 
-        if ($date === '' || date('Y-m-d', strtotime($date)) !== $date) {
+        if ($date === '' || date('Y-m-d', strtotime($date)) !== $date || $date < date('Y-m-d')) {
             set_flash('Date de fermeture invalide.', 'error');
+        } elseif (mb_strlen($reason) > 150) {
+            set_flash('La raison est trop longue (150 caractères maximum).', 'error');
         } else {
             // INSERT IGNORE: adding the same date twice does nothing.
             $ins = $pdo->prepare('INSERT IGNORE INTO venue_closures (venue_id, closure_date, reason) VALUES (?, ?, ?)');
@@ -155,7 +157,7 @@ ob_start();
 <div class="card shadow-sm mb-4">
     <div class="card-body">
         <h4 class="mb-3"><i class="fa fa-clock me-2 text-primary"></i>Ouverture hebdomadaire — <?= htmlspecialchars($venue['name']) ?></h4>
-        <form method="POST">
+        <form method="POST" data-valider>
             <input type="hidden" name="venue_id" value="<?= (int) $venue['id'] ?>">
             <input type="hidden" name="action" value="save_schedule">
             <table class="table table-bordered align-middle">
@@ -172,7 +174,7 @@ ob_start();
                         <td><strong><?= $day_names[$d] ?></strong></td>
                         <td><input class="form-check-input" type="checkbox" name="open_<?= $d ?>" value="1" <?= $is_open ? 'checked' : '' ?>></td>
                         <td><input class="form-control" type="time" name="from_<?= $d ?>" value="<?= $from ?>"></td>
-                        <td><input class="form-control" type="time" name="to_<?= $d ?>" value="<?= $to ?>"></td>
+                        <td><input class="form-control" type="time" name="to_<?= $d ?>" data-regles="ouverture:<?= $d ?>" value="<?= $to ?>"></td>
                     </tr>
                 <?php endfor; ?>
                 </tbody>
@@ -186,19 +188,19 @@ ob_start();
 <div class="card shadow-sm">
     <div class="card-body">
         <h4 class="mb-3"><i class="fa fa-calendar-times me-2 text-danger"></i>Fermetures exceptionnelles</h4>
-        <form method="POST" class="row g-2 align-items-end mb-3">
+        <form method="POST" class="row g-2 align-items-start mb-3" data-valider>
             <input type="hidden" name="venue_id" value="<?= (int) $venue['id'] ?>">
             <input type="hidden" name="action" value="add_closure">
             <div class="col-md-4">
                 <label class="form-label" for="closure_date">Date</label>
-                <input class="form-control" type="date" id="closure_date" name="closure_date" required>
+                <input class="form-control" type="date" id="closure_date" name="closure_date" data-regles="requis|futur" required>
             </div>
             <div class="col-md-5">
                 <label class="form-label" for="reason">Raison (facultatif)</label>
-                <input class="form-control" id="reason" name="reason" placeholder="Jour férié, travaux...">
+                <input class="form-control" id="reason" name="reason" data-regles="max:150" placeholder="Jour férié, travaux...">
             </div>
             <div class="col-md-3">
-                <button class="btn btn-success w-100" type="submit">Ajouter</button>
+                <label class="form-label d-none d-md-block">&nbsp;</label><button class="btn btn-success w-100" type="submit">Ajouter</button>
             </div>
         </form>
         <table class="table table-bordered align-middle mb-0">
@@ -216,7 +218,7 @@ ob_start();
                             <input type="hidden" name="venue_id" value="<?= (int) $venue['id'] ?>">
                             <input type="hidden" name="action" value="delete_closure">
                             <input type="hidden" name="closure_id" value="<?= (int) $c['id'] ?>">
-                            <button class="btn btn-sm btn-danger" type="submit">Supprimer</button>
+                            <button class="btn btn-sm btn-danger" type="submit" data-confirm="Supprimer cette fermeture ?">Supprimer</button>
                         </form>
                     </td>
                 </tr>

@@ -1,12 +1,12 @@
 <?php
-require_once __DIR__ . '/../config.php';
+require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/FlashMessages.php';
 require_once __DIR__ . '/CategorieSignalementC.php';
-require_once __DIR__ . '/../Models/Signalement.php';
-require_once __DIR__ . '/../Models/Statut.php';
-require_once __DIR__ . '/../Models/HistoriqueStatut.php';
-require_once __DIR__ . '/../Models/Soutien.php';
-require_once __DIR__ . '/../Models/NotificationSignalement.php';
+require_once __DIR__ . '/../models/Signalement.php';
+require_once __DIR__ . '/../models/Statut.php';
+require_once __DIR__ . '/../models/HistoriqueStatut.php';
+require_once __DIR__ . '/../models/Soutien.php';
+require_once __DIR__ . '/../models/NotificationSignalement.php';
 
 /**
  * Contrôleur complet du module Signalements urbains :
@@ -36,7 +36,7 @@ class SignalementC
 
     private function uploadDir(): string
     {
-        return __DIR__ . '/../Views/assets/uploads/signalements/';
+        return __DIR__ . '/../uploads/signalements/';
     }
 
     /** Construit la clause WHERE partagée par getSignalements() et countSignalements(). */
@@ -1057,7 +1057,7 @@ class SignalementC
         ];
     }
 
-    /** Page de modification d'un signalement citoyen (Views/front/modifier_signalement.php). */
+    /** Page de modification d'un signalement citoyen (views/front/modifier_signalement.php). */
     public function frontEdit(?array $utilisateur): array
     {
         $this->startSession();
@@ -1217,7 +1217,7 @@ class SignalementC
         ];
     }
 
-    /** Back Office : édition complète d'un signalement (Views/back/admin_signalement_edit.php). */
+    /** Back Office : édition complète d'un signalement (views/back/admin_signalement_edit.php). */
     public function adminEdit(?array $adminUser = null): array
     {
         $this->startSession();

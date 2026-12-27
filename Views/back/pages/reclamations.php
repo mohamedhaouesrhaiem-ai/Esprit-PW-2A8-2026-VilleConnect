@@ -1,7 +1,7 @@
 <h2 class="mb-4">Gestion des réclamations</h2>
 
 <?php if (!empty($data['message'])) { ?>
-    <div class="alert alert-success"><?= $data['message']; ?></div>
+    <div class="alert alert-success"><?= htmlspecialchars((string) $data['message']) ?></div>
 <?php } ?>
 
 <div class="row g-3 mb-4">
@@ -44,9 +44,9 @@
         <option value="">Tous les statuts</option>
         <?php foreach ($data['statuts'] as $s) { ?>
             <?php if ($s == $data['statut']) { ?>
-                <option value="<?= $s; ?>" selected><?= $s; ?></option>
+                <option value="<?= htmlspecialchars((string) $s) ?>" selected><?= htmlspecialchars((string) $s) ?></option>
             <?php } else { ?>
-                <option value="<?= $s; ?>"><?= $s; ?></option>
+                <option value="<?= htmlspecialchars((string) $s) ?>"><?= htmlspecialchars((string) $s) ?></option>
             <?php } ?>
         <?php } ?>
     </select>
@@ -55,9 +55,9 @@
         <option value="">Tous les types</option>
         <?php foreach ($data['types'] as $t) { ?>
             <?php if ($t == $data['type']) { ?>
-                <option value="<?= $t; ?>" selected><?= $t; ?></option>
+                <option value="<?= htmlspecialchars((string) $t) ?>" selected><?= htmlspecialchars((string) $t) ?></option>
             <?php } else { ?>
-                <option value="<?= $t; ?>"><?= $t; ?></option>
+                <option value="<?= htmlspecialchars((string) $t) ?>"><?= htmlspecialchars((string) $t) ?></option>
             <?php } ?>
         <?php } ?>
     </select>
@@ -74,25 +74,25 @@
         <?php } ?>
         <?php foreach ($data['reclamations'] as $r) { ?>
         <tr>
-            <td><?= $r['date_creation']; ?></td>
-            <td><?= $r['utilisateur_nom']; ?></td>
-            <td><?= $r['type']; ?></td>
-            <td><?= $r['sujet']; ?></td>
+            <td><?= htmlspecialchars((string) $r['date_creation']) ?></td>
+            <td><?= htmlspecialchars((string) $r['utilisateur_nom']) ?></td>
+            <td><?= htmlspecialchars((string) $r['type']) ?></td>
+            <td><?= htmlspecialchars((string) $r['sujet']) ?></td>
             <td>
                 <?php if (!empty($r['fichier'])) { ?>
-                    <a href="../../uploads/<?= $r['fichier']; ?>" target="_blank">Voir</a>
+                    <a href="../../uploads/reclamations/<?= htmlspecialchars((string) $r['fichier']) ?>" target="_blank">Voir</a>
                 <?php } else { ?>
                     <span class="text-muted">-</span>
                 <?php } ?>
             </td>
             <td>
-                <span class="badge <?= $r['couleur']; ?>"><?= $r['statut']; ?></span>
+                <span class="badge <?= $r['couleur']; ?>"><?= htmlspecialchars((string) $r['statut']) ?></span>
             </td>
             <td class="d-flex gap-2">
                 <a href="index.php?page=reclamation&id=<?= $r['id']; ?>" class="btn btn-sm btn-primary">Traiter</a>
                 <form method="POST" action="index.php?page=reclamations">
                     <input type="hidden" name="supprimer_id" value="<?= $r['id']; ?>">
-                    <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
+                    <button type="submit" class="btn btn-sm btn-danger" data-confirm="Supprimer cette réclamation ?">Supprimer</button>
                 </form>
             </td>
         </tr>

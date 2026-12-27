@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../../controllers/OffreC.php';
 $controller = new OffreC();
+require_once __DIR__ . '/../../includes/front/fidelite.php';
 
 $commerces = $controller->getCommerces();
 $commerceIds = array_map('intval', array_column($commerces, 'id'));
@@ -34,6 +35,7 @@ $currentPage = 'offres';
 
     <div class="container-xxl py-5">
         <div class="container">
+            <?php require __DIR__ . '/../../includes/front/fidelite_bandeau.php'; ?>
             <div class="text-center mb-4">
                 <button type="button" class="btn btn-primary btn-lg px-5" data-bs-toggle="modal" data-bs-target="#couponModal">
                     <i class="fa fa-ticket-alt me-2"></i>J'ai un coupon

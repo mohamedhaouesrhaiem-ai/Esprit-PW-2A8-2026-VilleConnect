@@ -1,6 +1,6 @@
 <?php
-require_once __DIR__ . '/admin_guard.php';
-require_once __DIR__ . '/../../Controllers/CouponC.php';
+require_once __DIR__ . '/../../includes/back/admin_guard.php';
+require_once __DIR__ . '/../../controllers/CouponC.php';
 $controller = new CouponC();
 if (empty($_SESSION['coupon_csrf'])) { $_SESSION['coupon_csrf'] = bin2hex(random_bytes(32)); }
 

@@ -1,8 +1,8 @@
 <?php
-require_once __DIR__ . '/admin_guard.php';
-require_once __DIR__ . '/../../Controllers/TrajetC.php';
-require_once __DIR__ . '/../../Controllers/ReservationC.php';
-require_once __DIR__ . '/../includes/mobilite_helpers.php';
+require_once __DIR__ . '/../../includes/back/admin_guard.php';
+require_once __DIR__ . '/../../controllers/TrajetC.php';
+require_once __DIR__ . '/../../controllers/ReservationC.php';
+require_once __DIR__ . '/../../includes/mobilite_helpers.php';
 
 $controller = new TrajetC();
 $resaC = new ReservationC();
@@ -24,7 +24,7 @@ if (!$trajet) {
 
 $modifiable = ($trajet['statut'] == 'actif');
 
-$users = $controller->getUtilisateurs();
+$users = $controller->getUtilisateurs($trajet['conducteur_id']);
 $reservees = $resaC->getPlacesReservees($id);
 $ancienneDate = date('Y-m-d\TH:i', strtotime($trajet['date_depart']));
 
@@ -42,7 +42,7 @@ if ($modifiable && $_SERVER['REQUEST_METHOD'] == 'POST') {
 
     foreach ($in as $nom => $valeur) {
         if (isset($_POST[$nom])) {
-            $in[$nom] = $_POST[$nom];
+            $in[$nom] = mobiliteChamp($nom);
         }
     }
 
@@ -56,6 +56,10 @@ if ($modifiable && $_SERVER['REQUEST_METHOD'] == 'POST') {
 
     if ($d['conducteur_id'] && $resaC->passagerADejaReserve($id, $d['conducteur_id'])) {
         $errors[] = "Ce conducteur a déjà une réservation sur ce trajet : il ne peut pas en être le conducteur.";
+    }
+
+    if (!mobiliteCsrfValide()) {
+        $errors[] = "Formulaire expiré. Réessayez.";
     }
 
     if (count($errors) == 0) {

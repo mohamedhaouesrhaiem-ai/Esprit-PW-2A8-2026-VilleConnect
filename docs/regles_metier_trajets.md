@@ -10,14 +10,14 @@ Entités liées par jointure : **Utilisateur** (1) ——< **Trajet** (N) ——
 | `Trajet` | `id`, `conducteur_id` → utilisateur, `depart`, `arrivee`, `date_depart`, `places` (1–8), `prix` (0–999,99), `statut` (`actif` / `annule`) |
 | `Reservation` | `id`, `trajet_id` → Trajet (`ON DELETE CASCADE`), `passager_id` → utilisateur, `nb_places`, `statut` (`confirmee` / `annulee`), `date_reservation` |
 
-Places libres d'un trajet = `places` − somme des `nb_places` des réservations **confirmées** (calculé dans `TrajetC::SELECT_BASE`).
+Places libres d'un trajet = `places` − somme des `nb_places` des réservations **confirmées** (calculé dans `TrajetC::getBase`).
 Le statut affiché (À venir / Complet / Terminé / Annulé) est calculé par `mobiliteStatut()`.
 
 ## Règles de saisie (simples)
 
 | # | Règle | Où |
 |---|-------|----|
-| S1 | Conducteur : doit exister dans `utilisateur` | `TrajetC::validate` + JS |
+| S1 | Conducteur : compte actif, pas un administrateur (un ancien conducteur reste accepté sur son trajet) | `TrajetC::validate` + JS |
 | S2 | Départ et arrivée : choisis dans la liste `TrajetC::LIEUX` | `validate` + JS |
 | S3 | Départ ≠ arrivée | `validate` + JS |
 | S4 | Date de départ valide (`Y-m-d\TH:i`) et **dans le futur** (en modification, la date d'origine reste acceptée) | `validate` + JS |
@@ -41,6 +41,9 @@ Le statut affiché (À venir / Complet / Terminé / Annulé) est calculé par `m
 | A10 | Back Office : annuler / rétablir une réservation ; rétablir est refusé si trajet annulé/parti, complet, ou doublon | `annulerAdmin`, `restaurerAdmin` |
 | A11 | Back Office : supprimer un trajet supprime ses réservations (`ON DELETE CASCADE`) | SQL |
 | A12 | Back Office : on ne peut pas nommer conducteur quelqu'un qui a déjà réservé ce trajet | `edit_trajet.php` |
+| A13 | Quand des passagers ont réservé, le conducteur ne change plus l'itinéraire, la date ni le prix : seulement les places | `TrajetC::changeAccord`, `majTrajet` |
+| A14 | Les trajets d'un conducteur bloqué ne sont ni affichés ni réservables | `TrajetC::rechercher`, `ReservationC::reserver` |
+| A15 | Tout formulaire POST doit porter le jeton CSRF de la session | `mobiliteCsrfValide` |
 
 ## Fonctionnalités
 
@@ -80,7 +83,31 @@ Requêtes préparées PDO partout · `htmlspecialchars` sur toutes les sorties �
 7. Limite des 2 h d'annulation incohérente entre PHP et SQL (`>` / `>=`) → alignée.
 8. « Mes réservations » affichait le statut brut (`confirmee`) → badge « Confirmée / Annulée ».
 
-## Points restants (non corrigés)
-- Pas de protection CSRF sur les formulaires POST (annuler, supprimer…).
-- Pas de fuseau horaire explicite : PHP (`time()`) et MySQL (`NOW()`) doivent partager le même fuseau (ajouter `date_default_timezone_set('Africa/Tunis')` et `SET time_zone` si le serveur diffère).
-- Modifier la date ou l'itinéraire d'un trajet déjà réservé ne prévient pas les passagers.
+9. Les formulaires POST n'avaient pas de jeton CSRF → règle A15.
+10. Le formulaire de `reserver.php` n'avait pas l'identifiant attendu par le JavaScript : sa validation ne marchait pas → `id="formReservation"`.
+11. `proposer_trajet.php` affichait des avertissements PHP si un champ manquait → `mobiliteChamp()`.
+12. La recherche acceptait une date impossible (31 février) → vérification avec `DateTime`.
+13. Un message d'erreur qui disparaissait au moment du clic déplaçait le bouton et le clic se perdait → vérification pendant la saisie.
+14. PHP et MySQL pouvaient avoir une heure différente → fuseau fixé dans `config/database.php`.
+
+## Métiers avancés
+
+Tables : `Embarquement`, `AvisTrajet`, `AttenteTrajet`, `AlerteTrajet`, `NotificationTrajet` (`sql/trajets_metier.sql`, créées toutes seules par `installerMetierTrajets()`).
+
+| # | Règle | Où |
+|---|-------|----|
+| B1 | Chaque réservation a une carte d'embarquement avec un code unique de 6 caractères, dessiné en QR code | `EmbarquementC::getCarte`, `carte_embarquement.php` |
+| B2 | Seul le conducteur du trajet valide un code, une seule fois, de 2 h avant à 12 h après le départ | `EmbarquementC::valider` |
+| B3 | Un passager à bord ne modifie plus sa réservation | `ReservationC::modifierPlaces` |
+| B4 | On note le conducteur (1 à 5) une seule fois, après le départ, et seulement si on était à bord | `AvisTrajetC::refus` |
+| B5 | Liste d'attente seulement si les places demandées ne sont pas libres ; une inscription par passager | `AttenteTrajetC::inscrire` |
+| B6 | Une place se libère : réservation automatique pour le premier dont la demande tient, sauf à moins de 2 h du départ | `AttenteTrajetC::promouvoir` |
+| B7 | 5 alertes au maximum par personne, pas deux fois le même itinéraire | `AlerteTrajetC::ajouter` |
+| B8 | Nouveau trajet : les personnes qui ont une alerte sur l'itinéraire sont prévenues | `AlerteTrajetC::prevenir` |
+| B9 | Réservation, annulation, modification et suppression : les personnes concernées sont prévenues | `NotificationTrajetC::envoyer` |
+| B10 | Distance = haversine × 1,25 ; prix conseillé = 0,10 DT/km (au moins 1 DT) ; CO₂ = 0,17 kg/km par passager | `includes/mobilite_metier.php` |
+| B11 | Niveau du conducteur : étoile (3 avis et 4,5 de moyenne), éco (10 passagers), habitué (3 passagers) | `AvisTrajetC::getBilan` |
+
+**Limites à connaître :** la distance, la durée, le prix et le CO₂ sont des estimations ; les valeurs 1,25, 0,10 et 0,17 sont des hypothèses du projet, à justifier ou à changer. La caméra marche sur `localhost` ou en HTTPS ; sinon, taper le code ou choisir une photo.
+
+Bibliothèques : `qrcode-generator` (licence MIT) dessine le QR code, `jsQR` (licence Apache 2.0) le lit.

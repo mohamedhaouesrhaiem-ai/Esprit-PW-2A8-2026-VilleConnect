@@ -1,10 +1,11 @@
 <?php
-require_once __DIR__ . '/../config.php';
-require_once __DIR__ . '/../Models/Offre.php';
+require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../models/Offre.php';
 
 class OffreC {
     // Requête de base : offre + nom du commerce.
-    const SELECT_BASE = "SELECT o.*, c.nom AS commerce_nom
+    const SELECT_BASE = "SELECT o.*, c.nom AS commerce_nom, c.description AS commerce_description, c.adresse, c.telephone,
+               c.categorie_id, DATEDIFF(o.date_fin, CURDATE()) AS jours_restants
         FROM Offre o JOIN Commerce c ON o.commerce_id = c.id";
 
     // $actives = true : uniquement les offres en cours (Front Office).
@@ -20,6 +21,12 @@ class OffreC {
             $q->execute($params);
             return $q->fetchAll();
         } catch (Exception $e) { return []; }
+    }
+
+    // Photo de l'offre, selon la catégorie du commerce.
+    function getPhoto($categorie_id) {
+        $photos = [1 => 'offres/alimentation', 2 => 'offres/cafe', 3 => 'offres/mode'];
+        return '../../assets/img/' . ($photos[(int)$categorie_id] ?? 'services/commerces') . '.jpg';
     }
 
     function getOffre($id) {

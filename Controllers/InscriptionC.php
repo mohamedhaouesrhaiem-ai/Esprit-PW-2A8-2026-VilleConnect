@@ -1,6 +1,6 @@
 <?php
-require_once __DIR__ . '/../config.php';
-require_once __DIR__ . '/../Models/Inscription.php';
+require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../models/Inscription.php';
 require_once __DIR__ . '/EvenementC.php';
 
 class InscriptionC {

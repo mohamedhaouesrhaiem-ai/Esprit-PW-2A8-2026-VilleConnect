@@ -1,5 +1,6 @@
 <?php
-require_once __DIR__ . '/../../Controllers/CommerceC.php';
+require_once __DIR__ . '/../../includes/back/admin_guard.php';
+require_once __DIR__ . '/../../controllers/CommerceC.php';
 $controller = new CommerceC();
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) {
     $id = filter_var($_POST['delete_id'], FILTER_VALIDATE_INT);

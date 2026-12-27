@@ -1,7 +1,7 @@
 <?php
-require_once __DIR__ . '/admin_guard.php';
-require_once __DIR__ . '/../../Controllers/EvenementC.php';
-require_once __DIR__ . '/../../Controllers/LieuC.php';
+require_once __DIR__ . '/../../includes/back/admin_guard.php';
+require_once __DIR__ . '/../../controllers/EvenementC.php';
+require_once __DIR__ . '/../../controllers/LieuC.php';
 
 $ec = new EvenementC();
 $lc = new LieuC();
@@ -45,6 +45,7 @@ ob_start();
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h2>Gestion des Événements</h2>
     <div>
+        <a href="admin_stats_events.php" class="btn btn-primary"><i class="fa fa-chart-bar me-1"></i>Statistiques</a>
         <a href="export_inscriptions.php" class="btn btn-outline-secondary">Exporter les inscriptions (CSV)</a>
         <a href="add_event.php" class="btn btn-success">+ Nouvel Événement</a>
     </div>
@@ -92,7 +93,7 @@ ob_start();
         <?php foreach ($evenements as $e) { ?>
         <?php $statut = $ec->getStatut($e); ?>
         <tr>
-            <td><img src="../assets/<?= $ec->getImage($e) ?>" style="height: 45px; width: 70px; object-fit: cover;" alt=""></td>
+            <td><img src="../../<?= $ec->getImage($e) ?>" style="height: 45px; width: 70px; object-fit: cover; border-radius: 8px;" alt=""></td>
             <td><?= htmlspecialchars($e['titre']) ?></td>
             <td><?= date('d/m/Y H:i', strtotime($e['date_evenement'])) ?></td>
             <td><?= htmlspecialchars($e['lieu_nom']) ?> (<?= htmlspecialchars($e['lieu_ville']) ?>)</td>

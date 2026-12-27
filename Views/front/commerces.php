@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../../Controllers/CommerceC.php';
+require_once __DIR__ . '/../../controllers/CommerceC.php';
 $controller = new CommerceC();
 
 $categories = $controller->getCategories();
@@ -9,16 +9,17 @@ $categorie_id = in_array($categorie_id, $categorieIds, true) ? $categorie_id : '
 $recherche = trim($_GET['q'] ?? '');
 
 $commerces = $controller->getCommerces($categorie_id, $recherche);
+// Une illustration par catégorie de commerce
 $images = [1 => 'alimentation', 2 => 'cafe', 3 => 'mode', 4 => 'sante'];
 $pageTitle = 'Commerces Locaux';
 $currentPage = 'commerces';
 ?>
 <!DOCTYPE html>
 <html lang="fr">
-<head><?php require_once __DIR__ . '/../includes/head.php'; ?></head>
+<head><?php require_once __DIR__ . '/../../includes/front/head.php'; ?></head>
 <body>
-    <?php require_once __DIR__ . '/../includes/spinner.php'; ?>
-    <?php require_once __DIR__ . '/../includes/navbar.php'; ?>
+    <?php require_once __DIR__ . '/../../includes/front/spinner.php'; ?>
+    <?php require_once __DIR__ . '/../../includes/front/navbar.php'; ?>
 
     <div class="container-fluid bg-primary py-5 mb-5 page-header">
         <div class="container py-5">
@@ -53,9 +54,9 @@ $currentPage = 'commerces';
                 <div class="col-lg-4 col-md-6">
                     <div class="course-item bg-light">
                         <div class="position-relative overflow-hidden">
-                            <img class="img-fluid" src="../assets/img/commerces/<?= $images[(int)$c['categorie_id']] ?? 'defaut' ?>.svg" alt="">
+                            <img class="img-fluid" src="../../assets/img/commerces/<?= $images[(int)$c['categorie_id']] ?? 'defaut' ?>.svg" alt="">
                             <div class="w-100 d-flex justify-content-center position-absolute bottom-0 start-0 mb-4">
-                                <a href="offres.php?commerce_id=<?= (int)$c['id'] ?>" class="btn btn-primary" style="border-radius: 30px;">Voir les offres</a>
+                                <a href="offres.php?commerce_id=<?= (int)$c['id'] ?>#offres" class="btn btn-primary" style="border-radius: 30px;">Voir les offres</a>
                             </div>
                         </div>
                         <div class="text-center p-4 pb-0">
@@ -74,5 +75,5 @@ $currentPage = 'commerces';
         </div>
     </div>
 
-    <?php require_once __DIR__ . '/../includes/footer.php'; ?>
-    <?php require_once __DIR__ . '/../includes/scripts.php'; ?>
+    <?php require_once __DIR__ . '/../../includes/front/footer.php'; ?>
+    <?php require_once __DIR__ . '/../../includes/front/scripts.php'; ?>

@@ -1,6 +1,6 @@
 <?php
-require_once __DIR__ . '/admin_guard.php';
-require_once __DIR__ . '/../../Controllers/CouponC.php';
+require_once __DIR__ . '/../../includes/back/admin_guard.php';
+require_once __DIR__ . '/../../controllers/CouponC.php';
 $controller = new CouponC();
 if (empty($_SESSION['coupon_csrf'])) { $_SESSION['coupon_csrf'] = bin2hex(random_bytes(32)); }
 $commerces = $controller->getCommerces();
@@ -33,16 +33,16 @@ ob_start();
 <?php if ($errors): ?>
     <div class="alert alert-danger"><?= implode('<br>', array_map('htmlspecialchars', $errors)) ?></div>
 <?php endif; ?>
-<form method="POST" class="p-4 bg-white rounded shadow-sm">
+<form data-valider method="POST" class="p-4 bg-white rounded shadow-sm">
     <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['coupon_csrf']) ?>">
     <div class="mb-3">
         <label>Nombre de coupons (1 à <?= CouponC::MAX_PAR_LOT ?>)</label>
-        <input type="number" name="quantite" class="form-control" min="1" max="<?= CouponC::MAX_PAR_LOT ?>" value="<?= htmlspecialchars((string)$d['quantite']) ?>" required>
+        <input type="number" name="quantite" data-regles="requis|entre:1,<?= CouponC::MAX_PAR_LOT ?>" class="form-control" min="1" max="<?= CouponC::MAX_PAR_LOT ?>" value="<?= htmlspecialchars((string)$d['quantite']) ?>" required>
     </div>
     <p class="text-muted">Chaque code débloque une roulette qui attribue un gain aléatoire de 10 à 100 DT lors de sa première utilisation.</p>
     <div class="mb-3">
         <label>Date d'expiration (incluse)</label>
-        <input type="date" name="date_expiration" class="form-control" min="<?= htmlspecialchars($controller->today()) ?>" value="<?= htmlspecialchars($d['date_expiration']) ?>" required>
+        <input type="date" name="date_expiration" data-regles="requis|futur" class="form-control" min="<?= htmlspecialchars($controller->today()) ?>" value="<?= htmlspecialchars($d['date_expiration']) ?>" required>
     </div>
     <div class="mb-3">
         <label>Commerce</label>

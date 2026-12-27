@@ -1,8 +1,8 @@
 <?php
-require_once __DIR__ . '/admin_guard.php';
-require_once __DIR__ . '/../../Controllers/TrajetC.php';
-require_once __DIR__ . '/../../Controllers/ReservationC.php';
-require_once __DIR__ . '/../includes/mobilite_helpers.php';
+require_once __DIR__ . '/../../includes/back/admin_guard.php';
+require_once __DIR__ . '/../../controllers/TrajetC.php';
+require_once __DIR__ . '/../../controllers/ReservationC.php';
+require_once __DIR__ . '/../../includes/mobilite_helpers.php';
 
 $trajetC = new TrajetC();
 $resaC = new ReservationC();
@@ -35,7 +35,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $action = $_POST['action'];
     }
 
-    if ($reservationId > 0 && $action == 'annuler') {
+    if (!mobiliteCsrfValide()) {
+        $erreur = "Formulaire expiré. Réessayez.";
+
+    } elseif ($reservationId > 0 && $action == 'annuler') {
         if ($resaC->annulerAdmin($reservationId)) {
             header('Location: ' . $retour . $separateur . 'msg=annulee');
             exit;
@@ -99,7 +102,7 @@ ob_start();
         <input type="hidden" name="id" value="<?php echo (int) $trajetId; ?>">
     <?php } ?>
     <div class="col-md-4">
-        <select name="statut" class="form-control">
+        <select name="statut" class="form-select" aria-label="Statut">
             <option value="">Tous les statuts</option>
             <option value="confirmee" <?php if ($statut == 'confirmee') { echo 'selected'; } ?>>Confirmées</option>
             <option value="annulee" <?php if ($statut == 'annulee') { echo 'selected'; } ?>>Annulées</option>
@@ -142,6 +145,7 @@ ob_start();
             </td>
             <td>
                 <form method="POST" style="display:inline;">
+                    <?php echo mobiliteChampCsrf(); ?>
                     <input type="hidden" name="reservation_id" value="<?php echo (int) $r['id']; ?>">
 
                     <?php if ($r['statut'] == 'confirmee') { ?>

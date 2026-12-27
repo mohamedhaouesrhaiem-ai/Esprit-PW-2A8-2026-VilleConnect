@@ -1,6 +1,6 @@
 <?php
-require_once __DIR__ . '/../includes/front_guard.php';
-require_once __DIR__ . '/../../Controllers/InscriptionC.php';
+require_once __DIR__ . '/../../includes/front/front_guard.php';
+require_once __DIR__ . '/../../controllers/InscriptionC.php';
 
 $ec = new EvenementC();
 $ic = new InscriptionC();
@@ -37,14 +37,14 @@ if ($evenement) {
 
 $pageTitle = 'Modifier mon inscription';
 $currentPage = 'events';
-$extraScripts = '<script src="../assets/js/validation-events.js"></script>';
+$extraScripts = '<script src="../../assets/js/validation-events.js"></script>';
 ?>
 <!DOCTYPE html>
 <html lang="fr">
-<head><?php require_once __DIR__ . '/../includes/head.php'; ?></head>
+<head><?php require_once __DIR__ . '/../../includes/front/head.php'; ?></head>
 <body>
-    <?php require_once __DIR__ . '/../includes/spinner.php'; ?>
-    <?php require_once __DIR__ . '/../includes/navbar.php'; ?>
+    <?php require_once __DIR__ . '/../../includes/front/spinner.php'; ?>
+    <?php require_once __DIR__ . '/../../includes/front/navbar.php'; ?>
     <div class="container py-5" style="min-height: 60vh;">
         <div class="row justify-content-center">
             <div class="col-md-6">
@@ -83,5 +83,5 @@ $extraScripts = '<script src="../assets/js/validation-events.js"></script>';
             </div>
         </div>
     </div>
-    <?php require_once __DIR__ . '/../includes/footer.php'; ?>
-    <?php require_once __DIR__ . '/../includes/scripts.php'; ?>
+    <?php require_once __DIR__ . '/../../includes/front/footer.php'; ?>
+    <?php require_once __DIR__ . '/../../includes/front/scripts.php'; ?>

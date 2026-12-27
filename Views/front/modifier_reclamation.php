@@ -1,14 +1,14 @@
 <?php
-require_once '../../Controllers/ReclamationC.php';
-require_once '../../Models/Reclamation.php';
-require_once '../../Controllers/NotificationC.php';
+require_once __DIR__ . '/../../controllers/ReclamationC.php';
+require_once __DIR__ . '/../../models/Reclamation.php';
+require_once __DIR__ . '/../../controllers/NotificationC.php';
 
 $reclamationC = new ReclamationC();
 $notificationC = new NotificationC();
 $erreurs = [];
 $message = '';
 
-require_once '../includes/front_guard.php';
+require_once __DIR__ . '/../../includes/front/front_guard.php';
 
 $id = '';
 if (isset($_GET['id'])) { $id = $_GET['id']; }
@@ -53,11 +53,11 @@ $currentPage = 'reclamations';
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <?php require_once '../includes/head.php'; ?>
+    <?php require_once __DIR__ . '/../../includes/front/head.php'; ?>
 </head>
 <body>
-    <?php require_once '../includes/spinner.php'; ?>
-    <?php require_once '../includes/navbar.php'; ?>
+    <?php require_once __DIR__ . '/../../includes/front/spinner.php'; ?>
+    <?php require_once __DIR__ . '/../../includes/front/navbar.php'; ?>
 
     <div class="container py-5" style="max-width: 720px;">
         <h2 class="mb-4">Modifier ma réclamation</h2>
@@ -66,46 +66,46 @@ $currentPage = 'reclamations';
             <div class="alert alert-danger">Cette réclamation ne peut plus être modifiée (elle est déjà en cours de traitement, ou elle n'existe pas).</div>
         <?php } else { ?>
             <?php if (!empty($message)) { ?>
-                <div class="alert alert-success"><?= $message; ?></div>
+                <div class="alert alert-success"><?= htmlspecialchars((string) $message) ?></div>
             <?php } ?>
             <?php if (!empty($erreurs)) { ?>
                 <div class="alert alert-danger">
                     <ul class="mb-0">
                         <?php foreach ($erreurs as $e) { ?>
-                            <li><?= $e; ?></li>
+                            <li><?= htmlspecialchars((string) $e) ?></li>
                         <?php } ?>
                     </ul>
                 </div>
             <?php } ?>
 
-            <form method="POST" action="modifier_reclamation.php" enctype="multipart/form-data" class="p-4 bg-light rounded">
+            <form data-valider method="POST" action="modifier_reclamation.php" enctype="multipart/form-data" class="p-4 bg-light rounded">
                 <input type="hidden" name="id" value="<?= $r['id']; ?>">
                 <div class="mb-3">
                     <label for="type" class="form-label">Type</label>
-                    <select name="type" id="type" class="form-select">
+                    <select name="type" data-regles="requis" id="type" class="form-select">
                         <?php foreach ($reclamationC->getTypes() as $t) { ?>
                             <?php if ($t == $r['type']) { ?>
-                                <option value="<?= $t; ?>" selected><?= $t; ?></option>
+                                <option value="<?= htmlspecialchars((string) $t) ?>" selected><?= htmlspecialchars((string) $t) ?></option>
                             <?php } else { ?>
-                                <option value="<?= $t; ?>"><?= $t; ?></option>
+                                <option value="<?= htmlspecialchars((string) $t) ?>"><?= htmlspecialchars((string) $t) ?></option>
                             <?php } ?>
                         <?php } ?>
                     </select>
                 </div>
                 <div class="mb-3">
                     <label for="sujet" class="form-label">Sujet</label>
-                    <input type="text" name="sujet" id="sujet" class="form-control" minlength="5" maxlength="150" value="<?= $r['sujet']; ?>">
+                    <input type="text" name="sujet" data-regles="requis|min:5|max:150" id="sujet" class="form-control" minlength="5" maxlength="150" value="<?= htmlspecialchars((string) $r['sujet']) ?>">
                 </div>
                 <div class="mb-3">
                     <label for="description" class="form-label">Description</label>
-                    <textarea name="description" id="description" class="form-control" rows="5" minlength="20"><?= $r['description']; ?></textarea>
+                    <textarea name="description" data-regles="requis|min:20|max:2000" id="description" class="form-control" rows="5" minlength="20"><?= htmlspecialchars((string) $r['description']) ?></textarea>
                 </div>
                 <div class="mb-3">
                     <label for="fichier" class="form-label">Pièce jointe PDF</label>
                     <?php if (!empty($r['fichier'])) { ?>
-                        <p class="small mb-1">PDF actuel : <a href="../../uploads/<?= $r['fichier']; ?>" target="_blank">voir</a> (choisissez un fichier pour le remplacer)</p>
+                        <p class="small mb-1">PDF actuel : <a href="../../uploads/reclamations/<?= htmlspecialchars((string) $r['fichier']) ?>" target="_blank">voir</a> (choisissez un fichier pour le remplacer)</p>
                     <?php } ?>
-                    <input type="file" name="fichier" id="fichier" class="form-control" accept=".pdf,application/pdf">
+                    <input type="file" name="fichier" data-regles="pdf" id="fichier" class="form-control" accept=".pdf,application/pdf">
                 </div>
                 <button type="submit" name="enregistrer" class="btn btn-primary">Enregistrer</button>
             </form>
@@ -114,5 +114,5 @@ $currentPage = 'reclamations';
         <p class="mt-4"><a href="reclamations.php">Retour à mes réclamations</a></p>
     </div>
 
-    <?php require_once '../includes/footer.php'; ?>
-    <?php require_once '../includes/scripts.php'; ?>
+    <?php require_once __DIR__ . '/../../includes/front/footer.php'; ?>
+    <?php require_once __DIR__ . '/../../includes/front/scripts.php'; ?>

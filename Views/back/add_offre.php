@@ -1,6 +1,7 @@
 <?php
-require_once __DIR__ . '/../../Controllers/OffreC.php';
-require_once __DIR__ . '/../../Models/Offre.php';
+require_once __DIR__ . '/../../includes/back/admin_guard.php';
+require_once __DIR__ . '/../../controllers/OffreC.php';
+require_once __DIR__ . '/../../models/Offre.php';
 $controller = new OffreC();
 $commerces = $controller->getCommerces();
 $errors = [];

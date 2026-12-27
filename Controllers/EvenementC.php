@@ -1,6 +1,6 @@
 <?php
-require_once __DIR__ . '/../config.php';
-require_once __DIR__ . '/../Models/Evenement.php';
+require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../models/Evenement.php';
 require_once __DIR__ . '/LieuC.php';
 
 class EvenementC {
@@ -8,6 +8,14 @@ class EvenementC {
     private $sql = "SELECT e.*, l.nom AS lieu_nom, l.ville AS lieu_ville
                     FROM Evenement e
                     JOIN Lieu l ON e.lieu_id = l.id";
+
+    // La colonne « image » est ajoutée toute seule si la base vient d'une ancienne version.
+    public function __construct() {
+        $db = config::getConnexion();
+        if (!$db->query("SHOW COLUMNS FROM Evenement LIKE 'image'")->fetch()) {
+            $db->exec("ALTER TABLE Evenement ADD COLUMN image VARCHAR(255) NULL");
+        }
+    }
 
     public function getEvenements($tri = 'date') {
         $db = config::getConnexion();
@@ -107,56 +115,49 @@ class EvenementC {
         return $prix . ' DT';
     }
 
+    // Renvoie '' si aucun fichier, false si le fichier est refusé, sinon le nom enregistré.
     public function uploaderImage($fichier) {
-        if (!isset($fichier['name']) || $fichier['error'] == UPLOAD_ERR_NO_FILE) {
+        if (!isset($fichier['error']) || is_array($fichier['error']) || $fichier['error'] == UPLOAD_ERR_NO_FILE) {
             return '';
         }
-        if ($fichier['error'] != UPLOAD_ERR_OK) {
+        if ($fichier['error'] != UPLOAD_ERR_OK || $fichier['size'] > 2 * 1024 * 1024) {
             return false;
         }
-        $extension = strtolower(pathinfo($fichier['name'], PATHINFO_EXTENSION));
-        if (!in_array($extension, ['jpg', 'jpeg', 'png', 'webp'])) {
+        // On lit le vrai type du fichier : l'extension peut mentir.
+        $types = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+        $mime = (new finfo(FILEINFO_MIME_TYPE))->file($fichier['tmp_name']);
+        if (!isset($types[$mime])) {
             return false;
         }
-        if ($fichier['size'] > 2 * 1024 * 1024) {
-            return false;
-        }
-        $dossier = __DIR__ . '/../Views/assets/uploads/evenements/';
+        $dossier = __DIR__ . '/../uploads/evenements/';
         if (!is_dir($dossier)) {
-            mkdir($dossier, 0777, true);
+            mkdir($dossier, 0755, true);
         }
-        $nom = 'event_' . uniqid() . '.' . $extension;
-        move_uploaded_file($fichier['tmp_name'], $dossier . $nom);
-        return $nom;
+        $nom = 'event_' . uniqid() . '.' . $types[$mime];
+        return move_uploaded_file($fichier['tmp_name'], $dossier . $nom) ? $nom : false;
     }
 
+    public function supprimerImage($nom) {
+        if (!empty($nom)) {
+            $chemin = __DIR__ . '/../uploads/evenements/' . basename($nom);
+            if (is_file($chemin)) { unlink($chemin); }
+        }
+    }
+
+    // Photo envoyée par l'administrateur, sinon une illustration choisie d'après le titre.
     public function getImage($evenement) {
         if (!empty($evenement['image'])) {
-            return 'uploads/evenements/' . $evenement['image'];
+            return 'uploads/evenements/' . rawurlencode($evenement['image']);
         }
+        $illustrations = ['patrimoine' => 'patrimoine', 'recyclage' => 'recyclage', 'photo' => 'photo', 'musique' => 'concert', 'concert' => 'concert',
+                          'march' => 'marche', 'sport' => 'sport', 'course' => 'sport', 'atelier' => 'atelier'];
         $titre = strtolower($evenement['titre']);
-        if (strpos($titre, 'patrimoine') !== false) {
-            return 'img/evenements/patrimoine.svg';
+        foreach ($illustrations as $mot => $fichier) {
+            if (strpos($titre, $mot) !== false) {
+                return 'assets/img/evenements/' . $fichier . '.svg';
+            }
         }
-        if (strpos($titre, 'recyclage') !== false) {
-            return 'img/evenements/recyclage.svg';
-        }
-        if (strpos($titre, 'photo') !== false) {
-            return 'img/evenements/photo.svg';
-        }
-        if (strpos($titre, 'musique') !== false || strpos($titre, 'concert') !== false) {
-            return 'img/evenements/concert.svg';
-        }
-        if (strpos($titre, 'march') !== false) {
-            return 'img/evenements/marche.svg';
-        }
-        if (strpos($titre, 'sport') !== false || strpos($titre, 'course') !== false) {
-            return 'img/evenements/sport.svg';
-        }
-        if (strpos($titre, 'atelier') !== false) {
-            return 'img/evenements/atelier.svg';
-        }
-        return 'img/evenements/general.svg';
+        return 'assets/img/evenements/general.svg';
     }
 
     public function getStatistiques() {
@@ -273,9 +274,11 @@ class EvenementC {
     }
 
     public function deleteEvenement($id) {
+        $evenement = $this->getEvenement($id);
         $db = config::getConnexion();
         $query = $db->prepare("DELETE FROM Evenement WHERE id = ?");
         $query->execute([$id]);
+        if ($evenement) { $this->supprimerImage($evenement['image']); }
     }
 }
 ?>

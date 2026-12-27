@@ -1,6 +1,6 @@
 <?php
-require_once __DIR__ . '/../includes/session.php';
-require_once __DIR__ . '/../../Controllers/InscriptionC.php';
+require_once __DIR__ . '/../../includes/front/session.php';
+require_once __DIR__ . '/../../controllers/InscriptionC.php';
 
 $ec = new EvenementC();
 $ic = new InscriptionC();
@@ -37,14 +37,14 @@ if (isset($_POST['inscrire'])) {
 
 $pageTitle = 'Inscription';
 $currentPage = 'events';
-$extraScripts = '<script src="../assets/js/validation-events.js"></script>';
+$extraScripts = '<script src="../../assets/js/validation-events.js"></script>';
 ?>
 <!DOCTYPE html>
 <html lang="fr">
-<head><?php require_once __DIR__ . '/../includes/head.php'; ?></head>
+<head><?php require_once __DIR__ . '/../../includes/front/head.php'; ?></head>
 <body>
-    <?php require_once __DIR__ . '/../includes/spinner.php'; ?>
-    <?php require_once __DIR__ . '/../includes/navbar.php'; ?>
+    <?php require_once __DIR__ . '/../../includes/front/spinner.php'; ?>
+    <?php require_once __DIR__ . '/../../includes/front/navbar.php'; ?>
     <div class="container py-5" style="min-height: 60vh;">
         <div class="row justify-content-center">
             <div class="col-md-6">
@@ -53,7 +53,7 @@ $extraScripts = '<script src="../assets/js/validation-events.js"></script>';
                 <?php if (!$evenement) { ?>
                     <div class="alert alert-warning">Événement introuvable. <a href="events.php">Retour aux événements</a></div>
                 <?php } else { ?>
-                    <img class="img-fluid rounded mb-3" src="../assets/<?= $ec->getImage($evenement) ?>" alt="">
+                    <img class="img-fluid rounded mb-3 w-100" style="aspect-ratio: 16/9; object-fit: cover;" src="../../<?= $ec->getImage($evenement) ?>" alt="">
                     <div class="alert alert-info">
                         <strong><?= htmlspecialchars($evenement['titre']) ?></strong><br>
                         <?= date('d/m/Y H:i', strtotime($evenement['date_evenement'])) ?> - <?= htmlspecialchars($evenement['lieu_nom']) ?>, <?= htmlspecialchars($evenement['lieu_ville']) ?><br>
@@ -95,5 +95,5 @@ $extraScripts = '<script src="../assets/js/validation-events.js"></script>';
             </div>
         </div>
     </div>
-    <?php require_once __DIR__ . '/../includes/footer.php'; ?>
-    <?php require_once __DIR__ . '/../includes/scripts.php'; ?>
+    <?php require_once __DIR__ . '/../../includes/front/footer.php'; ?>
+    <?php require_once __DIR__ . '/../../includes/front/scripts.php'; ?>

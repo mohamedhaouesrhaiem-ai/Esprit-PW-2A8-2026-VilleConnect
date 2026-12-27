@@ -1,6 +1,6 @@
 <?php
-require_once '../../config.php';
-require_once '../../Models/ReponseReclamation.php';
+require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../models/ReponseReclamation.php';
 
 class ReponseReclamationC {
 
@@ -9,8 +9,9 @@ class ReponseReclamationC {
         if (empty($reclamationId)) {
             $erreurs[] = "Veuillez choisir une réclamation.";
         }
-        if (empty($message)) {
-            $erreurs[] = "Le message de la réponse est obligatoire.";
+        $taille = mb_strlen(trim($message));
+        if ($taille < 10 || $taille > 2000) {
+            $erreurs[] = "Le message doit contenir entre 10 et 2000 caractères.";
         }
         return $erreurs;
     }

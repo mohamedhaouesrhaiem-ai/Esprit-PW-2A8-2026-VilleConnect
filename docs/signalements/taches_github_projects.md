@@ -4,7 +4,7 @@
 |---|---|
 | Diagramme de classes mis à jour (6 entités liées) | Done |
 | Diagramme de cas d'utilisation mis à jour | In progress |
-| Base de données (`database_adem.sql`) : Signalement, CategorieSignalement, Statut, HistoriqueStatut, Soutien, NotificationSignalement | Done |
+| Base de données (`sql/database_adem.sql`) : Signalement, CategorieSignalement, Statut, HistoriqueStatut, Soutien, NotificationSignalement | Done |
 | Front Office : création avec priorité, anti-spam, photo (JPG/PNG <= 2 Mo), carte Leaflet et suggestion auto de catégorie | Done |
 | Front Office : modification et suppression citoyenne tant que "En attente" | Done |
 | Front Office : tri, pagination, carte publique, bouton "Moi aussi", timeline historique, réponse municipale et notifications | Done |

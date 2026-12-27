@@ -1,7 +1,7 @@
 <?php
-require_once __DIR__ . '/../config.php';
+require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/FlashMessages.php';
-require_once __DIR__ . '/../Models/CategorieSignalement.php';
+require_once __DIR__ . '/../models/CategorieSignalement.php';
 
 /**
  * Contrôleur des catégories de signalement (Back Office) : ajout, modification, suppression.

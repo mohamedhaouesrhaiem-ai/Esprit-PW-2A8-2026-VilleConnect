@@ -1,6 +1,6 @@
 <?php
-require_once __DIR__ . '/../includes/session.php';
-require_once __DIR__ . '/../../Controllers/SignalementC.php';
+require_once __DIR__ . '/../../includes/front/session.php';
+require_once __DIR__ . '/../../controllers/SignalementC.php';
 
 $controller = new SignalementC();
 extract($controller->front($utilisateurConnecte));
@@ -50,15 +50,15 @@ $quotaPct = $maxPerDay > 0 ? min(100, round(($todayCount / $maxPerDay) * 100)) :
 <html lang="fr">
 
 <head>
-    <?php require_once __DIR__ . '/../includes/head.php'; ?>
+    <?php require_once __DIR__ . '/../../includes/front/head.php'; ?>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-    <link href="../assets/css/signalements.css" rel="stylesheet">
+    <link href="../../assets/css/signalements.css" rel="stylesheet">
 </head>
 
 <body>
-    <?php require_once __DIR__ . '/../includes/spinner.php'; ?>
-    <?php require_once __DIR__ . '/../includes/navbar.php'; ?>
+    <?php require_once __DIR__ . '/../../includes/front/spinner.php'; ?>
+    <?php require_once __DIR__ . '/../../includes/front/navbar.php'; ?>
 
     <!-- Hero Smart City -->
     <section class="sig-hero">
@@ -430,7 +430,7 @@ $quotaPct = $maxPerDay > 0 ? min(100, round(($todayCount / $maxPerDay) * 100)) :
 
                             <?php if (!empty($s['photo'])): ?>
                                 <div class="sig-photo-wrap my-3">
-                                    <img src="../assets/uploads/signalements/<?= $h($s['photo']) ?>"
+                                    <img src="../../uploads/signalements/<?= $h($s['photo']) ?>"
                                          alt="Photo du signalement"
                                          class="sig-photo-thumb"
                                          data-bs-toggle="modal"
@@ -577,13 +577,13 @@ $quotaPct = $maxPerDay > 0 ? min(100, round(($todayCount / $maxPerDay) * 100)) :
         </div>
     </div>
 
-    <?php require_once __DIR__ . '/../includes/footer.php'; ?>
+    <?php require_once __DIR__ . '/../../includes/front/footer.php'; ?>
 
     <?php
     $mapPointsJson = json_encode($mapPoints, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
     $extraScripts = <<<HTML
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script src="../assets/js/signalements.js"></script>
+<script src="../../assets/js/signalements.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     SigModule.initCategorySuggester('titre', 'description', 'categorie_id', 'sig-suggest-hint');
@@ -608,4 +608,4 @@ document.addEventListener('DOMContentLoaded', function () {
 </script>
 HTML;
     ?>
-    <?php require_once __DIR__ . '/../includes/scripts.php'; ?>
+    <?php require_once __DIR__ . '/../../includes/front/scripts.php'; ?>

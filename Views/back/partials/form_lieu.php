@@ -1,7 +1,7 @@
 <?php foreach ($erreurs as $erreur) { ?>
     <div class="alert alert-danger"><?= htmlspecialchars($erreur) ?></div>
 <?php } ?>
-<form method="POST" novalidate onsubmit="return validerLieu();" class="p-4 bg-white rounded shadow-sm">
+<form method="POST" novalidate onsubmit="return validerLieu();" class="p-4 bg-white rounded shadow-sm"><?= champCsrf() ?>
     <div class="mb-3">
         <label>Nom du lieu</label>
         <input type="text" id="nom" name="nom" class="form-control" value="<?= htmlspecialchars($nom) ?>">

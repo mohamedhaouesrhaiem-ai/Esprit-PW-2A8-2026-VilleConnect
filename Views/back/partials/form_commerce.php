@@ -1,7 +1,7 @@
 <?php if ($errors): ?>
     <div class="alert alert-danger"><?= implode('<br>', array_map('htmlspecialchars', $errors)) ?></div>
 <?php endif; ?>
-<form data-valider method="POST" class="p-4 bg-white rounded shadow-sm">
+<form data-valider method="POST" class="p-4 bg-white rounded shadow-sm"><?= champCsrf() ?>
     <div class="mb-3"><label>Nom</label><input type="text" name="nom" data-regles="requis|min:2|max:255" class="form-control" maxlength="255" value="<?= htmlspecialchars($d['nom']) ?>" required></div>
     <div class="mb-3"><label>Description</label><textarea name="description" data-regles="min:10" class="form-control"><?= htmlspecialchars($d['description'] ?? '') ?></textarea></div>
     <div class="mb-3"><label>Adresse</label><input type="text" name="adresse" data-regles="requis|min:3|max:255" class="form-control" maxlength="255" value="<?= htmlspecialchars($d['adresse']) ?>" required></div>

@@ -864,6 +864,18 @@ Rejeté : mot de passe actuel incorrect.|Rejected: current password incorrect.
 Création du compte...|Creating the account...
 Compte créé|Account created
 Mot de passe modifié|Password changed
+Choisissez votre produit gratuit chez un commerçant partenaire.|Choose your free product from a partner shop.
+Félicitations, c'est votre 13e visite !|Congratulations, this is your 13th visit!
+Aucun produit disponible pour le moment. Revenez bientôt.|No product available for now. Come back soon.
+Obtenir mon cadeau|Get my gift
+Votre cadeau|Your gift
+Produit gratuit|Free product
+Ce produit n'est plus proposé.|This product is no longer offered.
+Présentez ce code en caisse.|Show this code at the till.
+Un croissant chez Boulangerie El Baraka|A croissant at Boulangerie El Baraka
+Un café chez Café Les Jasmins|A coffee at Café Les Jasmins
+Un accessoire au choix chez Boutique Dar Mode|An accessory of your choice at Boutique Dar Mode
+Un échantillon de soin chez Pharmacie du Lac|A skincare sample at Pharmacie du Lac
 `;
 /* textes avec des nombres ou des noms qui changent */
 var P = [

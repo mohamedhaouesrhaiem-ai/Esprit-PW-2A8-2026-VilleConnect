@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../../controllers/CommerceC.php';
 $controller = new CommerceC();
+require_once __DIR__ . '/../../includes/front/fidelite.php';
 
 $categories = $controller->getCategories();
 $categorieIds = array_map('intval', array_column($categories, 'id'));
@@ -33,6 +34,7 @@ $currentPage = 'commerces';
 
     <div class="container-xxl py-5">
         <div class="container">
+            <?php require __DIR__ . '/../../includes/front/fidelite_bandeau.php'; ?>
             <form method="GET" class="row g-3 mb-5 p-4 bg-light rounded">
                 <div class="col-md-5"><input type="text" name="q" class="form-control" placeholder="Rechercher un commerce" value="<?= htmlspecialchars($recherche) ?>"></div>
                 <div class="col-md-4">

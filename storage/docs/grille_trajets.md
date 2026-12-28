@@ -59,7 +59,7 @@ Toutes les règles (S1 à S7, A1 à A15, B1 à B11) sont dans `regles_metier_tra
 - Usage de l'IA : `usage_ia.md`, partie « Ma relecture ».
 
 ## Démonstration (5 minutes)
-Avant : importer `sql/database_complet.sql`. Mot de passe des comptes : `Admin123!`
+Avant : importer `database_complet.sql`. Mot de passe des comptes : `Admin123!`
 
 | # | Compte | Action | Résultat attendu |
 |---|---|---|---|
@@ -74,7 +74,7 @@ Avant : importer `sql/database_complet.sql`. Mot de passe des comptes : `Admin12
 | 9 | `admin@villeconnect.tn` (Back Office) | ajouter, modifier, supprimer un trajet | messages verts |
 
 ## Démonstration des métiers avancés
-Avant : importer `sql/demo_trajets.sql` (pas plus d'une heure avant : un trajet part 1 heure après l'import). Inutile si `database_complet.sql` vient d'être importé.
+Avant : importer `demo_trajets.sql` (pas plus d'une heure avant : un trajet part 1 heure après l'import). Inutile si `database_complet.sql` vient d'être importé.
 
 | # | Compte | Action | Résultat attendu |
 |---|---|---|---|

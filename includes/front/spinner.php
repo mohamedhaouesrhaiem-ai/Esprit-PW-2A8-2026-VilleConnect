@@ -4,4 +4,4 @@
         <span class="sr-only">Loading...</span>
     </div>
 </div>
-
+<noscript><style>#spinner { display: none !important; }</style></noscript><!-- sans JavaScript, la page reste utilisable -->

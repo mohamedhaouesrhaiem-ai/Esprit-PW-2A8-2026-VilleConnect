@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__ . '/../../includes/back/admin_guard.php';
+require_once __DIR__ . '/../../includes/csrf.php';
+exigerCsrf();
 require_once __DIR__ . '/../../controllers/LieuC.php';
 
 $lc = new LieuC();
@@ -44,7 +46,7 @@ ob_start();
             <td><?= $lc->compterEvenements($l['id']) ?></td>
             <td>
                 <a href="edit_lieu.php?id=<?= $l['id'] ?>" class="btn btn-primary btn-sm">Modifier</a>
-                <form method="POST" style="display:inline;">
+                <form method="POST" style="display:inline;"><?= champCsrf() ?>
                     <input type="hidden" name="id" value="<?= $l['id'] ?>">
                     <button type="submit" name="supprimer" class="btn btn-danger btn-sm" onclick="return confirm('Supprimer ce lieu ?')">Supprimer</button>
                 </form>

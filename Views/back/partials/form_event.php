@@ -1,7 +1,7 @@
 <?php foreach ($erreurs as $erreur) { ?>
     <div class="alert alert-danger"><?= htmlspecialchars($erreur) ?></div>
 <?php } ?>
-<form method="POST" enctype="multipart/form-data" novalidate onsubmit="return validerEvenement(<?= $verifierDate ?>);" class="p-4 bg-white rounded shadow-sm">
+<form method="POST" enctype="multipart/form-data" novalidate onsubmit="return validerEvenement(<?= $verifierDate ?>);" class="p-4 bg-white rounded shadow-sm"><?= champCsrf() ?>
     <div class="mb-3">
         <label>Titre</label>
         <input type="text" id="titre" name="titre" class="form-control" value="<?= htmlspecialchars($titre) ?>">

@@ -2,7 +2,7 @@
 // Métiers du module Trajets : tables, distance, prix conseillé, CO2.
 require_once __DIR__ . '/../config/database.php';
 
-// Crée les tables de sql/trajets_metier.sql si elles n'existent pas encore.
+// Crée les tables de trajets_metier.sql si elles n'existent pas encore.
 function installerMetierTrajets() {
     static $fait = false;
     if ($fait) { return; }
@@ -11,7 +11,7 @@ function installerMetierTrajets() {
     try {
         $db->query("SELECT 1 FROM NotificationTrajet LIMIT 1");
     } catch (Exception $e) {
-        $sql = preg_replace('/^--.*$/m', '', file_get_contents(__DIR__ . '/../sql/trajets_metier.sql'));
+        $sql = preg_replace('/^--.*$/m', '', file_get_contents(__DIR__ . '/../trajets_metier.sql'));
         foreach (explode(';', $sql) as $requete) {
             if (trim($requete) != '') { $db->exec($requete); }
         }

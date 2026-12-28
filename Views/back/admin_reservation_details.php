@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../../includes/back/admin_guard.php';
+require_once __DIR__ . '/../../includes/csrf.php';
 require_once __DIR__ . '/../../config/database.php';
 $db = config::getConnexion();
 
@@ -41,12 +42,12 @@ ob_start();
 
         <?php if ($b['status'] === 'pending'): ?>
         <div class="d-flex gap-2">
-            <form method="POST" action="admin_reservations.php">
+            <form method="POST" action="admin_reservations.php"><?= champCsrf() ?>
                 <input type="hidden" name="booking_id" value="<?= (int)$b['id'] ?>">
                 <input type="hidden" name="action" value="confirm">
                 <button type="submit" class="btn btn-success">Confirmer</button>
             </form>
-            <form method="POST" action="admin_reservations.php">
+            <form method="POST" action="admin_reservations.php"><?= champCsrf() ?>
                 <input type="hidden" name="booking_id" value="<?= (int)$b['id'] ?>">
                 <input type="hidden" name="action" value="reject">
                 <button type="submit" class="btn btn-danger">Refuser</button>

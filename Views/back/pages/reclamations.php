@@ -90,7 +90,7 @@
             </td>
             <td class="d-flex gap-2">
                 <a href="index.php?page=reclamation&id=<?= $r['id']; ?>" class="btn btn-sm btn-primary">Traiter</a>
-                <form method="POST" action="index.php?page=reclamations">
+                <form method="POST" action="index.php?page=reclamations"><?= champCsrf() ?>
                     <input type="hidden" name="supprimer_id" value="<?= $r['id']; ?>">
                     <button type="submit" class="btn btn-sm btn-danger" data-confirm="Supprimer cette réclamation ?">Supprimer</button>
                 </form>

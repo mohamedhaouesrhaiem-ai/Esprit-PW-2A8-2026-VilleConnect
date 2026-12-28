@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__ . '/../../includes/front/front_guard.php';
+require_once __DIR__ . '/../../includes/csrf.php';
+exigerCsrf();
 require_once __DIR__ . '/../../controllers/InscriptionC.php';
 
 $ec = new EvenementC();
@@ -78,7 +80,7 @@ $currentPage = 'events';
                                 <a href="billet.php?id=<?= $i['id'] ?>" target="_blank" class="btn btn-outline-primary btn-sm">Billet</a>
                             <?php } ?>
                             <a href="modifier_inscription.php?id=<?= $i['id'] ?>" class="btn btn-outline-secondary btn-sm">Modifier</a>
-                            <form method="POST" style="display:inline;">
+                            <form method="POST" style="display:inline;"><?= champCsrf() ?>
                                 <input type="hidden" name="email" value="<?= htmlspecialchars($email) ?>">
                                 <input type="hidden" name="inscription_id" value="<?= $i['id'] ?>">
                                 <button type="submit" name="annuler" class="btn btn-danger btn-sm" onclick="return confirm('Annuler cette inscription ?')">Annuler</button>

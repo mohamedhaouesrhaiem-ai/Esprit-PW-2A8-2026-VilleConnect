@@ -56,3 +56,6 @@ L'administrateur consulte un tableau de bord : nombre d'événements (dont à ve
 
 ### A19 - Photo de l'événement
 L'administrateur peut ajouter une photo à chaque événement (jpg, png ou webp, 2 Mo maximum ; le vrai type du fichier est vérifié). Sans photo, une illustration est choisie d'après le titre. La photo apparaît dans la liste des événements, la page d'inscription et le Back Office. Elle est effacée du disque quand on la remplace ou quand on supprime l'événement. (`EvenementC::uploaderImage`, `getImage`)
+
+### A20 - Fidélité : cadeau de la 13e visite
+Un citoyen connecté choisit un produit gratuit à sa 13e visite des pages Commerces et Offres, une seule fois par compte. Une nouvelle visite est comptée au moins 30 minutes après la précédente. Le site donne alors un code à présenter en caisse. (`FideliteC`, `includes/front/fidelite.php`, tables `ProduitCadeau` et `FideliteVisite`)

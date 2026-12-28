@@ -1,0 +1,5 @@
+# Les bases de données et les documents ne s'ouvrent pas depuis le navigateur.
+Options -Indexes
+<FilesMatch "\.(sql|md|txt)$">
+    Require all denied
+</FilesMatch>

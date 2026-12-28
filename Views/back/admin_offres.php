@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__ . '/../../includes/back/admin_guard.php';
+require_once __DIR__ . '/../../includes/csrf.php';
+exigerCsrf();
 require_once __DIR__ . '/../../controllers/OffreC.php';
 $controller = new OffreC();
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) {
@@ -34,7 +36,7 @@ ob_start();
             </td>
             <td>
                 <a href="edit_offre.php?id=<?= (int)$o['id'] ?>" class="btn btn-primary btn-sm">Modifier</a>
-                <form method="POST" style="display:inline;">
+                <form method="POST" style="display:inline;"><?= champCsrf() ?>
                     <input type="hidden" name="delete_id" value="<?= (int)$o['id'] ?>">
                     <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Supprimer cette offre ?')">Supprimer</button>
                 </form>

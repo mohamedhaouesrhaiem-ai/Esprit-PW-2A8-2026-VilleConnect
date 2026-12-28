@@ -25,7 +25,7 @@ It lets citizens report urban problems in their city (broken streetlight, pothol
 - `admin_signalements_export.php`: CSV (UTF-8 BOM for Excel) and printable PDF export
 - `admin_categories.php` and `admin_categorie_edit.php`: add, edit, and delete report categories
 
-**Security & Business Rules**: see [docs/signalements/regles_metier.md](docs/signalements/regles_metier.md) — PDO prepared statements, output escaping, CSRF token, live JS + PHP form validation, anti-spam (3/day), no duplicate (title + address), forward-only status, locked when `"Résolu"`.
+**Security & Business Rules**: see [storage/docs/signalements/regles_metier.md](storage/docs/signalements/regles_metier.md) — PDO prepared statements, output escaping, CSRF token, live JS + PHP form validation, anti-spam (3/day), no duplicate (title + address), forward-only status, locked when `"Résolu"`.
 
 ## Tech Stack
 
@@ -51,7 +51,7 @@ views/back/
 assets/
   css/signalements.css, js/signalements.js, uploads/signalements/
 database_adem.sql
-docs/signalements/   diagrams, regles_metier.md, GitHub task list
+storage/docs/signalements/   diagrams, regles_metier.md, GitHub task list
 ```
 
 Relations:
@@ -74,7 +74,7 @@ Web Technologies Project 2A | 2026–2027
 ## Getting Started
 
 1. Copy the folders `Models`, `Controllers`, `Views` and `docs` into your `VilleConnect` project root (no shared team file is replaced).
-2. Import `sql/database_adem.sql` in phpMyAdmin (after `sql/database_complet.sql` / `utilisateur` table exists), or replace the Signalements section in `sql/database_complet.sql` with `sql/database_adem.sql`.
+2. Import `database_adem.sql` in phpMyAdmin (after `database_complet.sql` / `utilisateur` table exists), or replace the Signalements section in `database_complet.sql` with `database_adem.sql`.
 3. Ensure `uploads/signalements/` is writable by Apache/PHP.
 4. Start Apache and MySQL (XAMPP), then open:
    - Front Office: `http://localhost/VilleConnect/views/front/signalements.php`

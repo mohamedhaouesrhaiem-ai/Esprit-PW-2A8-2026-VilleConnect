@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__ . '/../../includes/front/session.php';
+require_once __DIR__ . '/../../includes/csrf.php';
+exigerCsrf();
 require_once __DIR__ . '/../../controllers/InscriptionC.php';
 
 $ec = new EvenementC();
@@ -77,7 +79,7 @@ $extraScripts = '<script src="../../assets/js/validation-events.js"></script>';
                     <?php } ?>
 
                     <?php if (!$succes) { ?>
-                    <form method="POST" novalidate onsubmit="return validerInscription();">
+                    <form method="POST" novalidate onsubmit="return validerInscription();"><?= champCsrf() ?>
                         <div class="mb-3">
                             <label class="form-label">Nom complet</label>
                             <input type="text" id="nom" name="nom" class="form-control" value="<?= htmlspecialchars($nom) ?>">

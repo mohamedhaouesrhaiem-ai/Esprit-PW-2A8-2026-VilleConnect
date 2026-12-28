@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__ . '/../../includes/back/admin_guard.php';
+require_once __DIR__ . '/../../includes/csrf.php';
+exigerCsrf();
 require_once __DIR__ . '/../../controllers/OffreC.php';
 require_once __DIR__ . '/../../models/Offre.php';
 $controller = new OffreC();

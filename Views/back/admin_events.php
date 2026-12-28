@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__ . '/../../includes/back/admin_guard.php';
+require_once __DIR__ . '/../../includes/csrf.php';
+exigerCsrf();
 require_once __DIR__ . '/../../controllers/EvenementC.php';
 require_once __DIR__ . '/../../controllers/LieuC.php';
 
@@ -114,7 +116,7 @@ ob_start();
             <td>
                 <a href="admin_inscriptions.php?id=<?= $e['id'] ?>" class="btn btn-info btn-sm">Inscrits</a>
                 <a href="edit_event.php?id=<?= $e['id'] ?>" class="btn btn-primary btn-sm">Modifier</a>
-                <form method="POST" style="display:inline;">
+                <form method="POST" style="display:inline;"><?= champCsrf() ?>
                     <input type="hidden" name="id" value="<?= $e['id'] ?>">
                     <button type="submit" name="supprimer" class="btn btn-danger btn-sm" onclick="return confirm('Supprimer cet événement ?')">Supprimer</button>
                 </form>

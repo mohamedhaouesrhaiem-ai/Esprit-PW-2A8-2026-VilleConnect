@@ -19,7 +19,7 @@
         </div>
     <?php } ?>
 
-    <form data-valider method="POST" action="index.php?page=reponse&id=<?= $data['reponse']['id']; ?>" class="p-4 bg-white rounded shadow-sm" style="max-width: 700px;">
+    <form data-valider method="POST" action="index.php?page=reponse&id=<?= $data['reponse']['id']; ?>" class="p-4 bg-white rounded shadow-sm" style="max-width: 700px;"><?= champCsrf() ?>
         <div class="mb-3">
             <label for="message" class="form-label">Message</label>
             <textarea name="message" data-regles="requis|min:10|max:2000" id="message" class="form-control" rows="5" minlength="10"><?= htmlspecialchars((string) $data['reponse']['message']) ?></textarea>

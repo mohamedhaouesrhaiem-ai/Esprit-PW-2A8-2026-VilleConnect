@@ -92,7 +92,7 @@ Requêtes préparées PDO partout · `htmlspecialchars` sur toutes les sorties �
 
 ## Métiers avancés
 
-Tables : `Embarquement`, `AvisTrajet`, `AttenteTrajet`, `AlerteTrajet`, `NotificationTrajet` (`sql/trajets_metier.sql`, créées toutes seules par `installerMetierTrajets()`).
+Tables : `Embarquement`, `AvisTrajet`, `AttenteTrajet`, `AlerteTrajet`, `NotificationTrajet` (`trajets_metier.sql`, créées toutes seules par `installerMetierTrajets()`).
 
 | # | Règle | Où |
 |---|-------|----|

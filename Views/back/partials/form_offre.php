@@ -1,7 +1,7 @@
 <?php if ($errors): ?>
     <div class="alert alert-danger"><?= implode('<br>', array_map('htmlspecialchars', $errors)) ?></div>
 <?php endif; ?>
-<form data-valider method="POST" class="p-4 bg-white rounded shadow-sm">
+<form data-valider method="POST" class="p-4 bg-white rounded shadow-sm"><?= champCsrf() ?>
     <div class="mb-3">
         <label>Commerce</label>
         <select name="commerce_id" data-regles="requis" class="form-control" required>

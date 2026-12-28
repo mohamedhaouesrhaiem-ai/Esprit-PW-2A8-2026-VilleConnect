@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__ . '/../../includes/back/admin_guard.php';
+require_once __DIR__ . '/../../includes/csrf.php';
+exigerCsrf();
 require_once __DIR__ . '/../../controllers/EvenementC.php';
 require_once __DIR__ . '/../../controllers/InscriptionC.php';
 
@@ -55,7 +57,7 @@ ob_start();
             </td>
             <td><?= $i['date_inscription'] ?></td>
             <td>
-                <form method="POST" style="display:inline;">
+                <form method="POST" style="display:inline;"><?= champCsrf() ?>
                     <input type="hidden" name="inscription_id" value="<?= $i['id'] ?>">
                     <button type="submit" name="supprimer" class="btn btn-danger btn-sm" onclick="return confirm('Supprimer cette inscription ?')">Supprimer</button>
                 </form>

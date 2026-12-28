@@ -88,7 +88,7 @@ class AuthController extends Controller
 
             $role = $errors ? null : Role::findByName($old['role']);
             if (!$errors && !$role) {
-                $errors[] = 'Le type de compte choisi est introuvable. Importez sql/database_complet.sql.';
+                $errors[] = 'Le type de compte choisi est introuvable. Importez database_complet.sql.';
             }
 
             if (!$errors) {

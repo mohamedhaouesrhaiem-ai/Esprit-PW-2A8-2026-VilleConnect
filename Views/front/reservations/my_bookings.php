@@ -1,5 +1,7 @@
 <?php
 require __DIR__ . '/../../../includes/front/reservations/init.php';
+require_once __DIR__ . '/../../../includes/csrf.php';
+exigerCsrf();
 
 // Only logged-in users can see their reservations.
 require_login();
@@ -44,5 +46,5 @@ $bookings = $stmt->fetchAll();
 include __DIR__ . '/../../../includes/front/reservations/header.php';
 ?>
 <section class="page-intro"><span class="eyebrow">ESPACE CITOYEN</span><h1>Mes <em>réservations</em></h1><p>Suivez le statut de vos réservations : en attente, confirmée ou refusée.</p></section>
-<div class="booking-list"><?php if (!$bookings): ?><div class="empty">Vous n'avez encore aucune réservation. <a href="index.php"><strong>Explorer les établissements</strong></a></div><?php endif; ?><?php foreach ($bookings as $b): ?><article class="booking-row"><div class="booking-date"><strong><?= date('d', strtotime($b['booking_date'])) ?></strong><span><?= date('M', strtotime($b['booking_date'])) ?></span></div><div class="booking-info"><h3><?= htmlspecialchars($b['venue_name']) ?></h3><p><?= htmlspecialchars($b['city']) ?> · <?= date('H:i', strtotime($b['booking_date'])) ?> · <?= (int) $b['people'] ?> personne(s)</p><span class="status status-<?= htmlspecialchars($b['status']) ?>"><?= htmlspecialchars($status_labels[$b['status']]) ?></span></div><?php if (($b['status'] === 'pending' || $b['status'] === 'confirmed') && strtotime($b['booking_date']) > time()): ?><form method="post" class="cancel-link"><input type="hidden" name="cancel_id" value="<?= (int) $b['id'] ?>"><button class="text-btn" type="submit" data-confirm="Annuler cette réservation ?">Annuler</button></form><?php endif; ?></article><?php endforeach; ?></div>
+<div class="booking-list"><?php if (!$bookings): ?><div class="empty">Vous n'avez encore aucune réservation. <a href="index.php"><strong>Explorer les établissements</strong></a></div><?php endif; ?><?php foreach ($bookings as $b): ?><article class="booking-row"><div class="booking-date"><strong><?= date('d', strtotime($b['booking_date'])) ?></strong><span><?= date('M', strtotime($b['booking_date'])) ?></span></div><div class="booking-info"><h3><?= htmlspecialchars($b['venue_name']) ?></h3><p><?= htmlspecialchars($b['city']) ?> · <?= date('H:i', strtotime($b['booking_date'])) ?> · <?= (int) $b['people'] ?> personne(s)</p><span class="status status-<?= htmlspecialchars($b['status']) ?>"><?= htmlspecialchars($status_labels[$b['status']]) ?></span></div><?php if (($b['status'] === 'pending' || $b['status'] === 'confirmed') && strtotime($b['booking_date']) > time()): ?><form method="post" class="cancel-link"><?= champCsrf() ?><input type="hidden" name="cancel_id" value="<?= (int) $b['id'] ?>"><button class="text-btn" type="submit" data-confirm="Annuler cette réservation ?">Annuler</button></form><?php endif; ?></article><?php endforeach; ?></div>
 <?php include __DIR__ . '/../../../includes/front/reservations/footer.php'; ?>

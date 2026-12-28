@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__ . '/../../includes/back/admin_guard.php';
+require_once __DIR__ . '/../../includes/csrf.php';
+exigerCsrf();
 require_once __DIR__ . '/../../controllers/CommerceC.php';
 $controller = new CommerceC();
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) {
@@ -28,7 +30,7 @@ ob_start();
             <td><?= htmlspecialchars($c['telephone']) ?></td>
             <td>
                 <a href="edit_commerce.php?id=<?= (int)$c['id'] ?>" class="btn btn-primary btn-sm">Modifier</a>
-                <form method="POST" style="display:inline;">
+                <form method="POST" style="display:inline;"><?= champCsrf() ?>
                     <input type="hidden" name="delete_id" value="<?= (int)$c['id'] ?>">
                     <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Supprimer ce commerce et ses offres ?')">Supprimer</button>
                 </form>

@@ -33,5 +33,5 @@ git push -u origin feature/evenements   # puis Pull Request vers main
 | Done | Validation JavaScript + PHP |
 | Done | Front Office : liste, inscription, mes inscriptions |
 | Done | Statistiques, filtres, export CSV |
-| To do | Diagramme de classes et cas d'utilisation dans docs/ |
+| To do | Diagramme de classes et cas d'utilisation dans storage/docs/ |
 | To do | Intégration finale avec les autres modules |

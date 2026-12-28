@@ -8,7 +8,7 @@ La grille note la **vraie** contribution : des commits faits par la personne, au
 | `feature/trajets-securite` | `includes/mobilite_helpers.php` et les formulaires (jeton CSRF) |
 | `feature/trajets-regles` | `controllers/TrajetC.php`, `controllers/ReservationC.php`, `views/front/modifier_trajet.php` |
 | `feature/trajets-validation` | `assets/js/validation-trajets.js`, `reserver.php`, `proposer_trajet.php`, `trajets.php` |
-| `docs/trajets` | `docs/grille_trajets.md`, `docs/regles_metier_trajets.md`, `docs/usage_ia.md` |
+| `docs/trajets` | `storage/docs/grille_trajets.md`, `storage/docs/regles_metier_trajets.md`, `storage/docs/usage_ia.md` |
 
 Pour chaque branche : lire la différence (`git diff`), la comprendre, tester, puis seulement faire le commit.
 

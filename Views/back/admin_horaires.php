@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__ . '/../../includes/back/admin_guard.php';
+require_once __DIR__ . '/../../includes/csrf.php';
+exigerCsrf();
 require_once __DIR__ . '/../../config/database.php';
 $pdo = config::getConnexion();
 
@@ -157,7 +159,7 @@ ob_start();
 <div class="card shadow-sm mb-4">
     <div class="card-body">
         <h4 class="mb-3"><i class="fa fa-clock me-2 text-primary"></i>Ouverture hebdomadaire — <?= htmlspecialchars($venue['name']) ?></h4>
-        <form method="POST" data-valider>
+        <form method="POST" data-valider><?= champCsrf() ?>
             <input type="hidden" name="venue_id" value="<?= (int) $venue['id'] ?>">
             <input type="hidden" name="action" value="save_schedule">
             <table class="table table-bordered align-middle">
@@ -188,7 +190,7 @@ ob_start();
 <div class="card shadow-sm">
     <div class="card-body">
         <h4 class="mb-3"><i class="fa fa-calendar-times me-2 text-danger"></i>Fermetures exceptionnelles</h4>
-        <form method="POST" class="row g-2 align-items-start mb-3" data-valider>
+        <form method="POST" class="row g-2 align-items-start mb-3" data-valider><?= champCsrf() ?>
             <input type="hidden" name="venue_id" value="<?= (int) $venue['id'] ?>">
             <input type="hidden" name="action" value="add_closure">
             <div class="col-md-4">
@@ -214,7 +216,7 @@ ob_start();
                     <td><?= htmlspecialchars(date('d/m/Y', strtotime($c['closure_date']))) ?></td>
                     <td><?= htmlspecialchars($c['reason']) ?></td>
                     <td>
-                        <form method="POST">
+                        <form method="POST"><?= champCsrf() ?>
                             <input type="hidden" name="venue_id" value="<?= (int) $venue['id'] ?>">
                             <input type="hidden" name="action" value="delete_closure">
                             <input type="hidden" name="closure_id" value="<?= (int) $c['id'] ?>">

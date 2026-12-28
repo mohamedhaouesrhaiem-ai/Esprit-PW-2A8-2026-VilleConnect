@@ -17,6 +17,12 @@ ob_start(function ($output) {
 require_once __DIR__ . '/../../controllers/CouponC.php';
 require_once __DIR__ . '/../../config/session.php';
 demarrerSession('VC_FRONT');
+require_once __DIR__ . '/../../includes/csrf.php';
+if (!csrfValide()) {
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['ok' => false, 'raison' => 'erreur', 'message' => 'Page expirée : actualisez-la et réessayez.'], JSON_UNESCAPED_UNICODE);
+    exit;
+}
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');

@@ -9,6 +9,8 @@ $erreurs = [];
 $message = '';
 
 require_once __DIR__ . '/../../includes/front/front_guard.php';
+require_once __DIR__ . '/../../includes/csrf.php';
+exigerCsrf();
 
 $id = '';
 if (isset($_GET['id'])) { $id = $_GET['id']; }
@@ -78,7 +80,7 @@ $currentPage = 'reclamations';
                 </div>
             <?php } ?>
 
-            <form data-valider method="POST" action="modifier_reclamation.php" enctype="multipart/form-data" class="p-4 bg-light rounded">
+            <form data-valider method="POST" action="modifier_reclamation.php" enctype="multipart/form-data" class="p-4 bg-light rounded"><?= champCsrf() ?>
                 <input type="hidden" name="id" value="<?= $r['id']; ?>">
                 <div class="mb-3">
                     <label for="type" class="form-label">Type</label>

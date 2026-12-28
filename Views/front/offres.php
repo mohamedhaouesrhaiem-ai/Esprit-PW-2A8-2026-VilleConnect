@@ -1,6 +1,9 @@
 <?php
+require_once __DIR__ . '/../../includes/front/session.php';
+require_once __DIR__ . '/../../includes/csrf.php';
 require_once __DIR__ . '/../../controllers/OffreC.php';
 $controller = new OffreC();
+require_once __DIR__ . '/../../includes/front/fidelite.php';
 
 $commerces = $controller->getCommerces();
 $commerceIds = array_map('intval', array_column($commerces, 'id'));
@@ -34,6 +37,7 @@ $currentPage = 'offres';
 
     <div class="container-xxl py-5">
         <div class="container">
+            <?php require __DIR__ . '/../../includes/front/fidelite_bandeau.php'; ?>
             <div class="text-center mb-4">
                 <button type="button" class="btn btn-primary btn-lg px-5" data-bs-toggle="modal" data-bs-target="#couponModal">
                     <i class="fa fa-ticket-alt me-2"></i>J'ai un coupon
@@ -122,7 +126,7 @@ $currentPage = 'offres';
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
                 </div>
                 <div class="modal-body">
-                    <form id="couponForm" novalidate autocomplete="off">
+                    <form id="couponForm" novalidate autocomplete="off"><?= champCsrf() ?>
                         <label for="couponCode" class="form-label">Code de votre coupon</label>
                         <input type="text" id="couponCode" name="code" class="form-control form-control-lg text-center text-uppercase"
                                placeholder="XXXX-XXXX" maxlength="12" required>
@@ -230,7 +234,7 @@ $currentPage = 'offres';
             fetch('verifier_coupon.php', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: 'code=' + encodeURIComponent(code),
+                body: 'code=' + encodeURIComponent(code) + '&csrf=' + encodeURIComponent(form.elements['csrf'].value),
                 credentials: 'same-origin'
             })
             .then(function (r) { return r.json(); })

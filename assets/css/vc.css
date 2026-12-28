@@ -423,3 +423,13 @@ html.vc :is(.course-item,.venue-card,.vc-3d) img{pointer-events:none}
 html.vc .course-item>.position-relative:first-child{transform-style:flat;isolation:isolate}
 html.vc .course-item>.position-relative:first-child>:not(img){z-index:2}
 html.vc .course-item:has(a.btn[href]){cursor:pointer}
+
+/* ---------- Fidélité : cadeau de la 13e visite (Commerces et Offres) ---------- */
+.vc-fete{position:relative;overflow:hidden}
+html.vc .vc-fete{border:2px solid var(--vert)!important}
+html.vc .vc-fete-icone{font-size:2.6rem;color:var(--vert)!important;margin-bottom:14px}
+.vc-confetti i{position:absolute;top:-16px;width:9px;height:15px;opacity:0;pointer-events:none;animation:vc-chute 3.2s ease-in 2}
+@keyframes vc-chute{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(340px) rotate(620deg)}}
+.vc-cadeau .souche{justify-content:center;gap:10px;text-align:center}
+.vc-cadeau-code{font-size:1.4rem;letter-spacing:.08em}
+@media(prefers-reduced-motion:reduce){.vc-confetti{display:none}}

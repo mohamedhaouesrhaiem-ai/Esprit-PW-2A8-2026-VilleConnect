@@ -46,7 +46,7 @@
                     </div>
                     <div class="d-flex gap-2">
                         <a href="index.php?page=reponse&id=<?= $rep['id']; ?>" class="btn btn-sm btn-outline-primary">Modifier</a>
-                        <form method="POST" action="index.php?page=reclamation&id=<?= $r['id']; ?>">
+                        <form method="POST" action="index.php?page=reclamation&id=<?= $r['id']; ?>"><?= champCsrf() ?>
                             <input type="hidden" name="supprimer_reponse_id" value="<?= $rep['id']; ?>">
                             <button type="submit" class="btn btn-sm btn-outline-danger" data-confirm="Supprimer cette réponse ?">Supprimer</button>
                         </form>
@@ -56,7 +56,7 @@
         </section>
 
         <section class="col-lg-5">
-            <form data-valider method="POST" action="index.php?page=reclamation&id=<?= $r['id']; ?>" class="p-4 bg-white rounded shadow-sm">
+            <form data-valider method="POST" action="index.php?page=reclamation&id=<?= $r['id']; ?>" class="p-4 bg-white rounded shadow-sm"><?= champCsrf() ?>
                 <h3 class="h5 mb-3">Traiter la réclamation</h3>
                 <div class="mb-3">
                     <label for="statut" class="form-label">Statut</label>

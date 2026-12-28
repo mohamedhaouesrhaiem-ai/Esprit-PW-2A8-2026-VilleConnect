@@ -52,7 +52,7 @@ Hashed passwords, prepared statements, escaped output, a CSRF token in every for
 - **Ela Beitah** - *Complaints Management & Support Module*
 - **ines missaoui** - *Carpooling & Trajets Module*
 - **Eya Ben Said** - *Commerces & offres locales*
-- **Mohamed Jaafer Hannechi** - Authentication & Access Module
+- **Mohamed Jaafer Hannechi** - *Booking & Access Module*
 
 ## Academic Context
 Developed at **Esprit School of Engineering** - Tunisia (PW - 2A8 | 2026-2027)

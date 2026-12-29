@@ -47,12 +47,12 @@ VilleConnect/
 Hashed passwords, prepared statements, escaped output, a CSRF token in every form, protected pages by role, separate sessions that expire after 30 minutes, and a wait after 5 failed sign-ins. Details in `storage/docs/grille_validation.md`.
 
 ## Contributors
-- **Mohamed Houas Rhaiem** - *Événements & Participation Module*
-- **Adem Touati** - *Reports & reporting Module*
-- **Ela Beitah** - *Complaints Management & Support Module*
-- **ines missaoui** - *Carpooling & Trajets Module*
+- **Mohamed Houas Rhaiem** - *Events Module*
+- **Adem Touati** - *Reports Module*
+- **Ela Beitah** - *Complaints Management Module*
+- **ines missaoui** - *Carpooling / Trajets Module*
 - **Eya Ben Said** - *Commerces & offres locales*
-- **Mohamed Jaafer Hannechi** - *Booking & Access Module*
+- **Mohamed Jaafer Hannechi** - *Users & Authentication Module*
 
 ## Academic Context
 Developed at **Esprit School of Engineering** - Tunisia (PW - 2A8 | 2026-2027)

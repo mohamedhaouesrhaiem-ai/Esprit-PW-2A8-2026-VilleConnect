@@ -433,3 +433,22 @@ html.vc .vc-fete-icone{font-size:2.6rem;color:var(--vert)!important;margin-botto
 .vc-cadeau .souche{justify-content:center;gap:10px;text-align:center}
 .vc-cadeau-code{font-size:1.4rem;letter-spacing:.08em}
 @media(prefers-reduced-motion:reduce){.vc-confetti{display:none}}
+
+/* Bouton Front Office <-> Back Office + écran de chargement */
+html.vc .vc-bascule{display:inline-flex;align-items:center;gap:7px;height:33px;padding:0 12px;border-radius:10px;background:#2ECC71;color:#04251a!important;font:650 .8rem Instrument,sans-serif;white-space:nowrap;text-decoration:none;box-shadow:0 2px 0 #178a48;transition:transform .2s,filter .2s;flex:none}
+html.vc .vc-bascule:hover{transform:translateY(-2px);filter:brightness(1.1)}
+html.vc .vc-bascule:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.vc-bascule svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .45s cubic-bezier(.3,1.5,.5,1)}
+.vc-bascule:hover svg{transform:rotate(180deg)}
+.vc-passage{position:fixed;inset:0;z-index:100000;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;background:#06202f;color:#fff;animation:vc-voile .3s both}
+.vc-passage strong{font:700 1.7rem Unbounded,sans-serif;color:#fff} .vc-passage p{margin:0;color:#cfe3f1;font:500 1rem Instrument,sans-serif}
+.vc-passage-rond{position:relative;width:92px;height:92px;display:grid;place-items:center}
+.vc-passage-rond::before{content:"";position:absolute;inset:0;border-radius:50%;border:5px solid rgba(255,255,255,.15);border-top-color:#2ECC71;animation:vc-rond .8s linear infinite}
+.vc-passage-rond i{font:700 1.5rem Unbounded,sans-serif;color:#2ECC71}
+html.jour .vc-passage{background:#ecf7fc} html.jour .vc-passage strong{color:#0B3C5D} html.jour .vc-passage p{color:#33566d}
+html.jour .vc-passage-rond::before{border-color:rgba(11,60,93,.15);border-top-color:#178a48} html.jour .vc-passage-rond i{color:#178a48}
+.vc-arrivee .vc-acces-texte,.vc-arrivee .vc-acces-form{animation:vc-arrive .7s cubic-bezier(.2,.8,.3,1) both} .vc-arrivee .vc-acces-form{animation-delay:.12s}
+@keyframes vc-voile{from{opacity:0}} @keyframes vc-rond{to{transform:rotate(360deg)}} @keyframes vc-arrive{from{opacity:0;transform:translateY(34px)}}
+@media(prefers-reduced-motion:reduce){.vc-passage,.vc-arrivee .vc-acces-texte,.vc-arrivee .vc-acces-form{animation:none}.vc-passage-rond::before{animation-duration:3s}}
+@media(min-width:992px) and (max-width:1439px){html.vc .vc-navbar .vc-bascule{width:33px;padding:0;justify-content:center} .vc-navbar .vc-bascule span{display:none}} /* menu serré : icône seule */
+@media print{.vc-passage{display:none}}

@@ -51,7 +51,7 @@
     }
     pause.onclick = function () { arret = !arret; ecrire('vc_pause', arret ? '1' : '0'); arret ? video.pause() : video.play(); icone(); };
     function etat() { var en = vcLangue.active() === 'en'; langue.classList.toggle('en', en); var t = en ? 'Passer le site en français' : 'Switch the site to English'; langue.setAttribute('aria-label', t); globe.setAttribute('aria-label', t); globe.title = t;
-      mode.setAttribute('aria-checked', !jour()); mode.title = en ? (jour() ? 'Night mode' : 'Day mode') : (jour() ? 'Mode nuit' : 'Mode jour'); mode.setAttribute('aria-label', en ? 'Night mode' : 'Mode nuit'); icone(); }
+      mode.setAttribute('aria-checked', !jour()); mode.title = en ? (jour() ? 'Night mode' : 'Day mode') : (jour() ? 'Mode nuit' : 'Mode jour'); mode.setAttribute('aria-label', en ? 'Night mode' : 'Mode nuit'); bascule.title = (en ? 'Switch to the ' : 'Passer au ') + autre; bascule.setAttribute('aria-label', bascule.title); icone(); }
     langue.onclick = function () { vcLangue.changer(vcLangue.active() === 'en' ? 'fr' : 'en'); etat(); };
     /* globe : tourne, et change aussi la langue */
     var globe = d.createElement('button'); globe.type = 'button'; globe.className = 'vc-globe';
@@ -64,7 +64,23 @@
       r.classList.toggle('jour'); ecrire('vc_mode', jour() ? 'jour' : 'nuit');
       dispatchEvent(new CustomEvent('vc-mode', { detail: jour() ? 'jour' : 'nuit' })); film(video.currentTime, true); images(); etat(); graphiques();
     };
-    outils.append(globe, langue, mode, pause);
+    /* ----- Bouton Front Office <-> Back Office : écran de chargement, puis page de connexion de l'autre côté ----- */
+    var admin = /\/views\/back\//.test(location.pathname), bascule = d.createElement('a'), autre = admin ? 'Front Office' : 'Back Office';
+    bascule.className = 'vc-bascule'; bascule.href = base.replace(/assets\/$/, '') + (admin ? 'frontoffice.php' : 'backoffice.php');
+    bascule.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg><span data-vc-fixe>' + autre + '</span>';
+    bascule.onclick = function (e) {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; // ouvrir dans un nouvel onglet reste possible
+      e.preventDefault(); if (d.querySelector('.vc-passage')) return;
+      var p = d.createElement('div'); p.className = 'vc-passage'; p.setAttribute('role', 'status');
+      p.innerHTML = '<div class="vc-passage-rond"><i>VC</i></div><strong data-vc-fixe>' + autre + '</strong><p>Chargement de la page de connexion...</p>';
+      d.body.append(p); try { sessionStorage.setItem('vc_passage', '1'); } catch (x) {}
+      setTimeout(function () { location.href = bascule.href; }, calme ? 0 : 900);
+    };
+    /* retour avec la flèche du navigateur : l'écran de chargement ne reste pas affiché */
+    addEventListener('pageshow', function (e) { var p = d.querySelector('.vc-passage'); if (e.persisted && p) p.remove(); });
+    /* arrivée sur l'autre côté : la page de connexion apparaît en douceur */
+    try { if (sessionStorage.getItem('vc_passage')) { sessionStorage.removeItem('vc_passage'); if (d.querySelector('.vc-acces')) r.classList.add('vc-arrivee'); } } catch (x) {}
+    outils.append(bascule, globe, langue, mode, pause);
     var place = d.querySelector('.vc-navbar .navbar-nav, .topbar nav, .vc-admin-topbar > :last-child, header.sticky [class*="2xsm:gap-3"]');
     if (place) place.append(outils); else { outils.classList.add('flottant'); d.body.append(outils); }
     vcLangue.changer(lire('vc_langue') === 'en' ? 'en' : 'fr'); etat();

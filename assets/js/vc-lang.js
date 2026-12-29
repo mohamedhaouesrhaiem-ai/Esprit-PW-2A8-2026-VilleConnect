@@ -691,6 +691,7 @@ La description doit contenir entre 20 et 2000 caractères.|The description must 
 Espace réservé à l'administration de la ville.|Reserved for the city administration.
 Connexion administrateur|Administrator sign in
 Accès réservé aux administrateurs.|Administrators only.
+Chargement de la page de connexion...|Loading the sign-in page...
 Ce compte est un compte administrateur : il se connecte dans le Back Office.|This is an administrator account: it signs in to the Back Office.
 Gestion des utilisateurs|Manage users
 Mon compte|My account
